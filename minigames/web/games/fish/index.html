@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大鱼吃小鱼 · 离线小游戏</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/room.css">
+  <link rel="stylesheet" href="/games/fish/style.css">
+  <script src="/compat.js" defer></script>
+  <script src="/net.js" defer></script>
+  <script src="/room.js" defer></script>
+  <script src="/games/fish/game.js" defer></script>
+</head>
+<body data-game="fish">
+  <header class="topbar game-topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6z"/><path d="M3 12l-2-3v6z"/><circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span>游戏库</span>
+    </a>
+    <span class="crumb">/ 大鱼吃小鱼</span>
+    <a class="nav-link" href="/plaza">联机广场</a>
+    <div class="spacer"></div>
+    <div class="mode-switch" id="mode-switch">
+      <button type="button" class="active" data-mode="local">单机</button>
+      <button type="button" data-mode="online">联机</button>
+    </div>
+    <button class="btn small ghost" id="pause-btn" type="button">暂停</button>
+  </header>
+
+  <div id="local-view">
+    <main class="fish-app">
+      <div class="game-head">
+        <div>
+          <h1>大鱼吃小鱼</h1>
+          <p>在洋流中游动，吃掉比你小的鱼，避开大鱼，成为海洋霸主。</p>
+        </div>
+        <div class="score-strip">
+          <div class="score-item"><small>得分</small><strong id="score">0</strong></div>
+          <div class="score-item"><small>体重</small><strong id="mass">20</strong></div>
+          <div class="score-item"><small>剩余时间</small><strong id="remaining">150</strong></div>
+        </div>
+      </div>
+
+      <div class="energy-row">
+        <span class="energy-label">体力</span>
+        <div class="energy-track"><div class="energy-fill" id="energy-fill"></div></div>
+        <span class="energy-value" id="energy-value">100</span>
+        <span class="status-chips">
+          <span class="chip" id="shield-chip" hidden>护盾 8s</span>
+          <span class="chip" id="growth-chip" hidden>生长 8s</span>
+          <span class="chip slow-chip" id="slow-chip" hidden>缓流 5s</span>
+        </span>
+      </div>
+
+      <div class="play-area">
+        <div class="board-shell">
+          <canvas id="board" width="800" height="520" aria-label="大鱼吃小鱼游戏区"></canvas>
+          <div class="board-overlay" id="board-overlay">
+            <div class="overlay-card">
+              <div class="overlay-icon" id="overlay-icon">鱼</div>
+              <h2 id="overlay-title">准备好了吗？</h2>
+              <p id="overlay-text">规则：只能吃掉体重小于自己 85% 的鱼；护盾期间免疫被吃，还能吃更大的鱼，生长期间收益翻倍；稀有的缓流道具会让其他鱼变慢 5 秒，抓住机会追上小鱼！被吃后 3 秒以体重 20 重生。对局 150 秒，得分最高者获胜。鼠标 / 触摸指向目标，或方向键 / WASD 游动，空格冲刺（消耗 30 体力）。</p>
+              <button class="btn primary" id="overlay-btn" type="button">开始游戏</button>
+            </div>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <section class="panel">
+            <h3>操作</h3>
+            <div class="key-grid">
+              <span></span><span class="key">↑</span><span></span>
+              <span class="key">←</span><span class="key">↓</span><span class="key">→</span>
+            </div>
+            <p class="panel-note">鼠标 / 触摸指向目标，鱼会自动游过去<br>方向键 / WASD 也可控制方向<br>空格冲刺（消耗 30 体力）<br>暂停：P 或 Esc</p>
+            <div class="panel-actions">
+              <button class="btn small" id="restart-btn" type="button">重新开始</button>
+              <button class="btn small" id="local-dash-btn" type="button">冲刺</button>
+            </div>
+          </section>
+          <section class="panel stats-panel">
+            <h3>规则</h3>
+            <p class="rule-note">只能吃掉体重小于自己 85% 的鱼；<strong>护盾</strong>期间免疫被吃，且能吃更大的鱼；<strong>生长</strong>期间收益翻倍；稀有的<strong>缓流</strong>会让其他鱼变慢 5 秒，方便你追上灵活的小鱼；被吃后 3 秒以体重 20 重生。对局 150 秒，得分最高者获胜。</p>
+          </section>
+          <section class="panel stats-panel">
+            <h3>本局排行</h3>
+            <div id="local-leaders" class="online-players"></div>
+          </section>
+        </aside>
+      </div>
+      <p class="hint-bar"><span class="hint-key">提示</span> 单机模式完全离线运行；切换右上角可进入联机对战。</p>
+    </main>
+  </div>
+
+  <div id="online-view" hidden>
+    <main class="fish-app">
+      <div class="game-head">
+        <div>
+          <h1>大鱼吃小鱼 · 多人竞技</h1>
+          <p>同一局域网下多人共享海域，150 秒后得分最高者称霸海洋。</p>
+        </div>
+        <span class="net-status"><span class="dot"></span><span id="net-status">连接中…</span></span>
+      </div>
+
+      <section class="net-panel" id="entry-view">
+        <h2>创建或加入房间</h2>
+        <p class="sub">房主创建后把房间号告诉朋友，朋友输入房间号即可加入。</p>
+        <div class="net-grid">
+          <div>
+            <h3>创建房间</h3>
+            <div class="field"><label for="player-name">你的昵称</label><input id="player-name" maxlength="16" value="玩家"></div>
+            <button class="btn primary" id="create-room-btn" type="button">创建房间</button>
+          </div>
+          <div>
+            <h3>加入房间</h3>
+            <div class="field"><label for="room-input">房间号</label><input id="room-input" class="code" maxlength="6" placeholder="6 位房间号"></div>
+            <div class="field"><label for="join-name">你的昵称</label><input id="join-name" maxlength="16" value="玩家"></div>
+            <button class="btn" id="join-room-btn" type="button">加入房间</button>
+          </div>
+        </div>
+        <p class="tip">2 人即可开始。所有游动、冲刺与胜负由服务器同步。</p>
+      </section>
+
+      <section class="net-panel room-view" id="room-view" hidden>
+        <h2>房间号</h2>
+        <div class="room-code-row">
+          <span class="room-code" id="room-code"></span>
+          <button class="btn small" id="copy-code-btn" type="button">复制</button>
+          <span class="copy-hint" id="copy-hint"></span>
+        </div>
+        <div class="lobby-players" id="lobby-players"></div>
+        <p class="lobby-hint" id="lobby-hint"></p>
+        <div class="room-actions" id="lobby-actions">
+          <button class="btn primary" id="start-btn" type="button" disabled>开始游戏</button>
+          <button class="btn ghost" id="leave-btn" type="button">离开房间</button>
+        </div>
+      </section>
+
+      <div id="online-hud" hidden>
+        <div class="score-strip online-score-strip">
+          <div class="score-item"><small>得分</small><strong id="online-score">0</strong></div>
+          <div class="score-item"><small>体重</small><strong id="online-mass">20</strong></div>
+          <div class="score-item"><small>剩余时间</small><strong id="online-remaining">150</strong></div>
+        </div>
+        <div class="energy-row">
+          <span class="energy-label">体力</span>
+          <div class="energy-track"><div class="energy-fill" id="online-energy-fill"></div></div>
+          <span class="energy-value" id="online-energy-value">100</span>
+          <span class="status-chips">
+            <span class="chip" id="online-shield-chip" hidden>护盾 8s</span>
+            <span class="chip" id="online-growth-chip" hidden>生长 8s</span>
+            <span class="chip slow-chip" id="online-slow-chip" hidden>缓流 5s</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="play-area" id="online-play" hidden>
+        <div class="board-shell">
+          <canvas id="online-board" width="800" height="520" aria-label="多人海域"></canvas>
+        </div>
+        <aside class="side-panel">
+          <section class="panel">
+            <h3>操作</h3>
+            <p class="panel-note">鼠标 / 触摸指向目标，或按住方向键 / WASD 游动<br>空格冲刺（消耗 30 体力）<br>操作会实时同步给所有玩家</p>
+          </section>
+          <section class="panel stats-panel">
+            <h3>玩家</h3>
+            <div id="online-players" class="online-players"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="result-overlay" id="result-overlay" hidden>
+    <div class="result-card">
+      <h2 id="result-title">对局结束</h2>
+      <p id="result-detail"></p>
+      <div class="result-actions">
+        <button class="btn primary" id="again-btn" type="button">再来一局</button>
+        <button class="btn" id="result-leave-btn" type="button">离开房间</button>
+      </div>
+    </div>
+  </div>
+  <span class="net-conn" id="net-conn"></span>
+</body>
+</html>

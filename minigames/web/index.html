@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f1">
+  <title>离线小游戏 · 随时玩一会儿</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/compat.js" defer></script>
+  <script src="/game-icons.js" defer></script>
+  <script src="/home.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M8 2.5h9.5A2.5 2.5 0 0 1 20 5v10"/>
+        </svg>
+      </span>
+      <span>离线小游戏</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="nav-link" href="/plaza">联机广场</a>
+    <span class="badge"><span class="dot"></span>无需联网</span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PORTABLE GAME SHELF · <span id="game-count">0</span> GAMES</p>
+        <h1>随时打开，<br>就玩一会儿。</h1>
+        <p class="lede">一个装在你电脑里的小游戏柜。没有登录、没有广告、没有网络请求 —— 双击打开，选一局就行。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#library">挑选游戏
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <span class="hero-hint">纯本地运行 · 数据只存在你的浏览器里</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-deck">
+          <div class="art-card card-a"><span class="suit">◆</span><small>07</small></div>
+          <div class="art-card card-b"><span class="suit">●</span><small>02</small></div>
+          <div class="art-card card-c">
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+              <path d="M22 66h11c4 0 6-2 6-6V38c0-4 2-6 6-6h10c4 0 6 2 6 6v22c0 4 2 6 6 6h11" fill="none" stroke="#4e8f77" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="70" cy="31" r="5" fill="#e08477"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="library" id="library">
+      <div class="section-head">
+        <div>
+          <h2>游戏库</h2>
+          <p>点开即玩，进度与最高分自动保存在本机。</p>
+        </div>
+        <div class="section-line"></div>
+      </div>
+      <div class="game-grid" id="game-grid">
+        <!-- 游戏卡片由 home.js 从 /api/games 生成；下面是无脚本时的静态后备 -->
+        <a class="game-card" href="/play/uno" style="--game-accent:#e08477">
+          <div class="card-art art-uno" data-icon="cards"></div>
+          <div class="card-body">
+            <div class="card-tags"><span>棋牌</span><span>1 - 4 人</span></div>
+            <h3>UNO 纸牌</h3><p class="card-sub">颜色与数字的较量</p>
+            <p class="card-desc">与三位电脑玩家同场竞技，出完手牌即获胜。支持跳过、反转、+2 与万能牌。</p>
+            <span class="card-cta">开始游戏 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="game-card" href="/play/snake" style="--game-accent:#7fb69a">
+          <div class="card-art art-snake" data-icon="snake"></div>
+          <div class="card-body">
+            <div class="card-tags"><span>街机</span><span>1 - 8 人</span></div>
+            <h3>贪吃蛇</h3><p class="card-sub">经典街机，指尖重温</p>
+            <p class="card-desc">方向键或 WASD 控制小蛇，吃掉果实不断变长。支持暂停、三档速度与最高分记录。</p>
+            <span class="card-cta">开始游戏 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="game-card" href="/play/drawguess" style="--game-accent:#d09a72">
+          <div class="card-art art-drawguess" data-icon="brush"></div>
+          <div class="card-body">
+            <div class="card-tags"><span>派对</span><span>2 - 8 人 · 仅联机</span></div>
+            <h3>你画我猜</h3><p class="card-sub">脑洞与画技的对决</p>
+            <p class="card-desc">轮流当画师，其他人抢答。猜对的人接棒下一题，画师还能花积分买提示。</p>
+            <span class="card-cta">开始游戏 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="game-card" href="/play/fish" style="--game-accent:#6f9ac1">
+          <div class="card-art art-fish" data-icon="fish"></div>
+          <div class="card-body">
+            <div class="card-tags"><span>休闲</span><span>1 - 8 人</span></div>
+            <h3>大鱼吃小鱼</h3><p class="card-sub">海洋生存竞技</p>
+            <p class="card-desc">吃掉小鱼壮大自己，躲开大鱼。洋流、冲刺、护盾与复活让每局都充满变数。</p>
+            <span class="card-cta">开始游戏 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="features" aria-label="特点">
+      <div class="feature"><span class="feature-icon">◇</span><strong>完全离线</strong><small>没有一条外部请求</small></div>
+      <div class="feature"><span class="feature-icon">✦</span><strong>局域网联机</strong><small>同一 WiFi 实时对战</small></div>
+      <div class="feature"><span class="feature-icon">◐</span><strong>零依赖</strong><small>只靠 Python 标准库</small></div>
+      <div class="feature"><span class="feature-icon">✎</span><strong>容易扩展</strong><small>加个目录就能加游戏</small></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>离线小游戏合集</span>
+    <span class="sep">·</span>
+    <span>所有图形均由 CSS / SVG 绘制</span>
+    <span class="sep">·</span>
+    <span>本地时间 <span id="clock"></span></span>
+  </footer>
+</body>
+</html>

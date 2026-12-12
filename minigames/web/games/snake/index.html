@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>贪吃蛇 · 离线小游戏</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/room.css">
+  <link rel="stylesheet" href="/games/snake/style.css">
+  <script src="/compat.js" defer></script>
+  <script src="/net.js" defer></script>
+  <script src="/room.js" defer></script>
+  <script src="/games/snake/game.js" defer></script>
+</head>
+<body data-game="snake">
+  <header class="topbar game-topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+      </span>
+      <span>游戏库</span>
+    </a>
+    <span class="crumb">/ 贪吃蛇</span>
+    <a class="nav-link" href="/plaza">联机广场</a>
+    <div class="spacer"></div>
+    <div class="mode-switch" id="mode-switch">
+      <button type="button" class="active" data-mode="local">单机</button>
+      <button type="button" data-mode="online">联机</button>
+    </div>
+    <button class="btn small ghost" id="pause-btn" type="button">暂停</button>
+  </header>
+
+  <!-- 单机 / 联机共用同一个棋盘和侧栏，只有房间入口不同 -->
+  <div id="local-view">
+    <main class="snake-app">
+      <div class="game-head">
+        <div><h1 id="game-title">贪吃蛇</h1><p id="game-subtitle">吃掉果实，别撞墙，也别咬到自己。</p></div>
+        <div class="score-strip">
+          <div class="score-item"><small id="score-label">得分</small><strong id="score">0</strong></div>
+          <div class="score-item"><small id="best-label">最高分</small><strong id="best">0</strong></div>
+        </div>
+      </div>
+      <div class="play-area">
+        <div class="board-shell">
+          <canvas id="board" width="640" height="640" aria-label="贪吃蛇游戏区"></canvas>
+          <div class="board-overlay" id="board-overlay">
+            <div class="overlay-card">
+              <div class="overlay-icon" id="overlay-icon">◕</div>
+              <h2 id="overlay-title">准备好了吗？</h2>
+              <p id="overlay-text">规则：吃掉果实让蛇变长，撞墙或咬到自己就结束。方向键 / WASD 控制方向，空格开始 / 暂停，手机可在棋盘上滑动。</p>
+              <button class="btn primary" id="overlay-btn" type="button">开始游戏</button>
+            </div>
+          </div>
+          <div class="result-overlay board-result" id="result-overlay" hidden>
+            <div class="result-card">
+              <h2 id="result-title">对局结束</h2>
+              <p id="result-detail"></p>
+              <div class="result-actions">
+                <button class="btn primary" id="again-btn" type="button">再来一局</button>
+                <button class="btn" id="result-leave-btn" type="button">离开房间</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <section class="panel">
+            <h3>操作</h3>
+            <div class="key-grid">
+              <span></span><span class="key">↑</span><span></span>
+              <span class="key">←</span><span class="key">↓</span><span class="key">→</span>
+            </div>
+            <p class="panel-note">方向键 / WASD 控制方向<br>空格暂停或继续<br>手机可在棋盘上滑动</p>
+            <button class="btn small" id="restart-btn" type="button">重新开始</button>
+          </section>
+          <section class="panel speed-panel" id="speed-panel">
+            <h3>速度</h3>
+            <div class="speed-group" id="speed-group">
+              <button class="speed-btn" data-speed="slow" type="button">悠闲</button>
+              <button class="speed-btn active" data-speed="normal" type="button">标准</button>
+              <button class="speed-btn" data-speed="fast" type="button">飞快</button>
+            </div>
+            <p class="panel-note">切换速度会立即生效</p>
+          </section>
+          <section class="panel stats-panel">
+            <h3>本局</h3>
+            <div class="stat-row"><span>长度</span><strong id="length">4</strong></div>
+            <div class="stat-row"><span>状态</span><strong id="state-text">待开始</strong></div>
+            <div class="stat-row"><span>格子</span><strong>16 × 16</strong></div>
+          </section>
+          <section class="panel stats-panel" id="online-players-panel" hidden>
+            <h3>玩家</h3>
+            <div id="online-players" class="online-players"></div>
+          </section>
+        </aside>
+      </div>
+      <p class="hint-bar" id="local-hint"><span class="hint-key">提示</span> 游戏完全离线运行，最高分保存在这台设备上。</p>
+    </main>
+  </div>
+
+  <!-- 联机房间入口：房主创建 / 朋友加入，和 UNO 保持一致的通用样式 -->
+  <div id="online-view" hidden>
+    <main class="snake-app">
+      <div class="game-head">
+        <div>
+          <h1>贪吃蛇 · 多人竞技</h1>
+          <p>同一局域网下最多 8 人共享棋盘，活到最后即获胜。</p>
+        </div>
+        <span class="net-status"><span class="dot"></span><span id="net-status">连接中…</span></span>
+      </div>
+
+      <section class="net-panel" id="entry-view">
+        <h2>创建或加入房间</h2>
+        <p class="sub">房主创建后把房间号告诉朋友，朋友输入房间号即可加入。</p>
+        <div class="net-grid">
+          <div>
+            <h3>创建房间</h3>
+            <div class="field"><label for="player-name">你的昵称</label><input id="player-name" maxlength="16" value="玩家"></div>
+            <button class="btn primary" id="create-room-btn" type="button">创建房间</button>
+          </div>
+          <div>
+            <h3>加入房间</h3>
+            <div class="field"><label for="room-input">房间号</label><input id="room-input" class="code" maxlength="6" placeholder="6 位房间号"></div>
+            <div class="field"><label for="join-name">你的昵称</label><input id="join-name" maxlength="16" value="玩家"></div>
+            <button class="btn" id="join-room-btn" type="button">加入房间</button>
+          </div>
+        </div>
+        <p class="tip">2 人即可开始，最多 8 人。所有操作由服务器同步。</p>
+      </section>
+
+      <section class="net-panel room-view" id="room-view" hidden>
+        <h2>房间号</h2>
+        <div class="room-code-row">
+          <span class="room-code" id="room-code"></span>
+          <button class="btn small" id="copy-code-btn" type="button">复制</button>
+          <span class="copy-hint" id="copy-hint"></span>
+        </div>
+        <div class="lobby-players" id="lobby-players"></div>
+        <p class="lobby-hint" id="lobby-hint"></p>
+        <div class="room-actions" id="lobby-actions">
+          <button class="btn primary" id="start-btn" type="button" disabled>开始游戏</button>
+          <button class="btn ghost" id="leave-btn" type="button">离开房间</button>
+        </div>
+      </section>
+
+      <p class="lobby-hint" id="back-hint">进入房间并开始后，游戏画面会显示在「单机」标签下的同一个棋盘上。</p>
+    </main>
+  </div>
+
+  <span class="net-conn" id="net-conn"></span>
+</body>
+</html>

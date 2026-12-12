@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>你画我猜 · 离线小游戏</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/room.css">
+  <link rel="stylesheet" href="/games/drawguess/style.css">
+  <script src="/compat.js" defer></script>
+  <script src="/net.js" defer></script>
+  <script src="/room.js" defer></script>
+  <script src="/games/drawguess/game.js" defer></script>
+</head>
+<body data-game="drawguess">
+  <header class="topbar game-topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
+      </span>
+      <span>游戏库</span>
+    </a>
+    <span class="crumb">/ 你画我猜</span>
+    <a class="nav-link" href="/plaza">联机广场</a>
+    <div class="spacer"></div>
+  </header>
+
+  <main class="draw-app">
+    <div class="game-head">
+      <div>
+        <h1>你画我猜</h1>
+        <p>一人提笔，众人猜词。局域网联机，同一房间最多 8 人。</p>
+      </div>
+      <span class="online-only">仅联机</span>
+      <span class="net-status"><span class="dot"></span><span id="net-status">连接中…</span></span>
+    </div>
+
+    <!-- 入口：创建 / 加入房间（RoomClient 绑定） -->
+    <section class="net-panel" id="entry-view">
+      <h2>创建或加入房间</h2>
+      <p class="sub">把房间号告诉朋友，人齐后由房主开始。无需安装，打开网页即可玩。</p>
+      <div class="net-grid">
+        <div>
+          <h3>创建房间</h3>
+          <div class="field"><label for="player-name">你的昵称</label><input id="player-name" maxlength="16" value="玩家"></div>
+          <button class="btn primary" id="create-room-btn" type="button">创建房间</button>
+        </div>
+        <div>
+          <h3>加入房间</h3>
+          <div class="field"><label for="room-input">房间号</label><input id="room-input" class="code" maxlength="6" placeholder="6 位房间号"></div>
+          <div class="field"><label for="join-name">你的昵称</label><input id="join-name" maxlength="16" value="玩家"></div>
+          <button class="btn" id="join-room-btn" type="button">加入房间</button>
+        </div>
+      </div>
+      <p class="tip">至少 2 人才能开始；每轮 60 秒作画、5 秒揭晓答案，总轮数随人数增加。</p>
+    </section>
+
+    <!-- 房间大厅（RoomClient 绑定） -->
+    <section class="net-panel room-view" id="room-view" hidden>
+      <h2>房间号</h2>
+      <div class="room-code-row">
+        <span class="room-code" id="room-code"></span>
+        <button class="btn small" id="copy-code-btn" type="button">复制</button>
+        <span class="copy-hint" id="copy-hint"></span>
+      </div>
+      <div class="lobby-players" id="lobby-players"></div>
+      <p class="lobby-hint" id="lobby-hint"></p>
+      <div class="room-actions">
+        <button class="btn primary" id="start-btn" type="button" disabled>开始游戏</button>
+        <button class="btn ghost" id="leave-btn" type="button">离开房间</button>
+      </div>
+    </section>
+
+    <!-- 对局区：画板 + 侧栏（状态 / 画笔 / 积分 / 聊天） -->
+    <div class="play-area" id="play-view" hidden>
+      <section class="board-column">
+        <div class="round-bar">
+          <span class="round-pill" id="round-label">第 1 / 4 轮</span>
+          <span class="phase-pill" id="phase-label">准备中</span>
+          <span class="timer" id="timer">剩余 60 秒</span>
+        </div>
+        <div class="board-shell" id="board-shell">
+          <canvas id="board" width="800" height="600" aria-label="你画我猜画板"></canvas>
+          <!-- 揭晓答案时盖在画板上的横幅，聊天区仍然可见 -->
+          <div class="answer-banner" id="answer-banner" hidden>
+            <small>本轮答案</small><strong id="answer-text"></strong>
+          </div>
+        </div>
+        <p class="board-note" id="board-note">等待房主开始游戏…</p>
+      </section>
+
+      <aside class="side-panel">
+        <section class="panel word-panel" id="word-panel">
+          <h3>身份</h3>
+          <div class="role" id="role-label">等待中</div>
+          <div class="word-card">
+            <small id="word-caption">题目</small>
+            <strong id="word-text">—</strong>
+          </div>
+          <small class="hint-count" id="hint-count">提示 0 次</small>
+        </section>
+
+        <section class="panel tools-panel">
+          <h3>画笔</h3>
+          <div class="swatches" id="swatches">
+            <button type="button" class="swatch active" data-color="#333a44" title="墨黑" aria-label="墨黑" style="background:#333a44"></button>
+            <button type="button" class="swatch" data-color="#d09a72" title="杏色" aria-label="杏色" style="background:#d09a72"></button>
+            <button type="button" class="swatch" data-color="#7fa9a0" title="青灰" aria-label="青灰" style="background:#7fa9a0"></button>
+            <button type="button" class="swatch" data-color="#e08477" title="珊瑚" aria-label="珊瑚" style="background:#e08477"></button>
+            <button type="button" class="swatch" data-color="#5b8db8" title="湖蓝" aria-label="湖蓝" style="background:#5b8db8"></button>
+          </div>
+          <div class="widths" id="widths">
+            <button type="button" class="width-btn" data-width="3">细</button>
+            <button type="button" class="width-btn active" data-width="7">中</button>
+            <button type="button" class="width-btn" data-width="12">粗</button>
+          </div>
+          <div class="tool-actions">
+            <button class="btn small" id="undo-btn" type="button" disabled>撤销</button>
+            <button class="btn small" id="clear-btn" type="button" disabled>清空</button>
+            <button class="btn small" id="hint-btn" type="button" disabled>提示（消耗2分）</button>
+          </div>
+        </section>
+
+        <section class="panel scores-panel">
+          <h3>积分榜</h3>
+          <div class="scores" id="scores"></div>
+        </section>
+
+        <section class="panel chat-panel">
+          <h3>聊天 / 猜词</h3>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="guess-form" id="guess-form">
+            <input id="guess-input" maxlength="24" placeholder="输入你的猜测…" autocomplete="off" disabled>
+            <button class="btn small primary" id="guess-btn" type="submit" disabled>发送</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 统一开局封面：先读规则再进入联机大厅 -->
+  <div class="start-gate" id="start-gate">
+    <div class="start-gate-card">
+      <h2>游戏规则</h2>
+      <p>你画我猜 · 局域网联机</p>
+      <ul>
+        <li>至少 2 人入房，由<strong>房主点击“开始游戏”</strong>开局。</li>
+        <li>轮流作画，其他人抢答；<strong>每轮 60 秒</strong>，猜对者接棒下一题。</li>
+        <li>画师可用积分购买提示；总轮数随人数增加。</li>
+      </ul>
+      <button class="btn primary" id="start-game-btn" type="button">开始游戏</button>
+    </div>
+  </div>
+
+  <!-- 标准结果弹层：ID 由 room.js 使用，这里不重复定义逻辑 -->
+  <div class="result-overlay" id="result-overlay" hidden>
+    <div class="result-card">
+      <h2 id="result-title">对局结束</h2>
+      <p id="result-detail"></p>
+      <div class="result-actions">
+        <button class="btn primary" id="again-btn" type="button">再来一局</button>
+        <button class="btn" id="result-leave-btn" type="button">离开房间</button>
+      </div>
+    </div>
+  </div>
+  <span class="net-conn" id="net-conn"></span>
+</body>
+</html>

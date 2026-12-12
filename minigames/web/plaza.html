@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>联机广场 · 离线小游戏</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/plaza.css">
+  <script src="/compat.js" defer></script>
+  <script src="/game-icons.js" defer></script>
+  <script src="/net.js" defer></script>
+  <script src="/plaza.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
+      </span>
+      <span>离线小游戏</span>
+    </a>
+    <span class="crumb">/ 联机广场</span>
+    <div class="spacer"></div>
+    <span class="badge"><span class="dot"></span>局域网实时</span>
+  </header>
+
+  <main class="plaza">
+    <div class="plaza-head">
+      <div><h1>联机广场</h1><p>这里列出本机服务器上所有游戏的所有房间，点「加入」直接进入。</p></div>
+      <div class="spacer"></div>
+      <span class="plaza-status"><span id="plaza-status">连接中…</span> · <span id="room-total">0</span> 个房间</span>
+    </div>
+
+    <div class="join-bar">
+      <label for="join-code">房间号</label>
+      <input class="code" id="join-code" maxlength="6" placeholder="6 位房间号">
+      <label for="join-game">游戏</label>
+      <select class="name" id="join-game">
+        <option value="uno">UNO 纸牌</option>
+        <option value="snake">贪吃蛇</option>
+        <option value="drawguess">你画我猜</option>
+        <option value="fish">大鱼吃小鱼</option>
+      </select>
+      <label for="join-name">昵称</label>
+      <input class="name" id="join-name" maxlength="16" value="玩家">
+      <button class="btn primary small" id="join-btn" type="button">加入房间</button>
+    </div>
+
+    <div id="plaza-groups"></div>
+  </main>
+</body>
+</html>
