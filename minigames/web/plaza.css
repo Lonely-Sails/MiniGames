@@ -1,59 +1,65 @@
 /* 联机广场：一屏看遍所有游戏的全部房间。 */
-.plaza { width: min(1080px, calc(100% - 56px)); margin: 0 auto; padding: 44px 0 70px; }
-.plaza-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+.plaza { width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 70px; }
+.plaza-head { display: flex; align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 20px;
+  background: #e2f3e7 url(/meadow.svg) right center / auto 100% no-repeat;
+  padding: 22px 3%; border-radius: var(--radius);
+ }
 .plaza-head h1 { margin: 0; font-size: 28px; letter-spacing: -.4px; }
 .plaza-head p { margin: 0; color: var(--ink-soft); font-size: 13px; }
-.plaza-head .spacer { flex: 1; }
-.plaza-status { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+
+.plaza-status { padding: 3px 10px; border-radius: var(--radius); background: #ffffffbd; color: var(--accent-deep); font-size: 12px; white-space: nowrap; }
 
 .join-bar {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 16px 18px; margin-bottom: 24px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
 }
-.join-bar label { font-size: 13px; color: var(--ink-soft); }
-.join-bar input.code {
-  min-height: 38px; width: 150px; padding: 8px 12px;
-  border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); outline: none;
-  text-transform: uppercase; letter-spacing: 3px; font-weight: 700;
+.join-bar label { font-size: 14px; font-weight: 600; }
+.join-bar input, .join-bar select {
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
 }
-.join-bar input.code:focus { border-color: var(--accent); }
-.join-bar input.name,
-.join-bar select.name {
-  min-height: 38px; width: 150px; padding: 8px 12px;
-  border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); outline: none;
+.join-bar input.code { text-transform: uppercase; letter-spacing: 2px; }
+#plaza-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.game-group {
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
-.join-bar input.name:focus,
-.join-bar select.name:focus { border-color: var(--accent); }
-
-.game-group { margin-bottom: 26px; }
-.game-group-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.game-group-head .chip {
-  width: 38px; height: 38px;
-  display: grid; place-items: center;
-  border-radius: 9px;
-  background: var(--accent-soft);
-  color: var(--game-accent, var(--accent));
-  font-weight: 800; font-size: 15px;
+.game-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(#fffcf455, #fffcf455), var(--cover);
 }
-.game-group-head .chip .game-icon {
-  width: 32px; height: 32px;
-  display: block;
-}
-.game-group-head h2 { margin: 0; font-size: 17px; }
-.game-group-head .count { color: var(--ink-faint); font-size: 12px; }
-.game-group-head .line { flex: 1; height: 1px; background: var(--line); }
-
-.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.game-group-head .game-icon { width: 64px; height: 64px; display: block; }
+.game-group-head h2 { margin: 0; font-size: 18px; }
+.game-group-head .count { color: var(--ink-soft); font-size: 13px; }
+.game-group-head .btn { margin-left: auto; color: var(--accent-deep); }
+.room-grid { display: grid; gap: 10px; padding: 14px; overflow-wrap: anywhere; }
 .room-card {
   padding: 16px 18px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm); transition: border-color .18s ease;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.room-card:hover { border-color: var(--game-accent, var(--accent)); }
+.room-card:hover {
+  border-color: color-mix(in srgb, var(--game-accent, var(--accent)) 58%, #fff);
+  box-shadow: 0 6px 18px rgba(58, 66, 76, .09);
+}
 .room-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .room-code { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
 .room-state { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
@@ -68,11 +74,29 @@
 }
 .room-card .btn { width: 100%; }
 
-.empty {
-  padding: 18px; border: 1px dashed var(--line); border-radius: var(--radius-sm);
-  color: var(--ink-faint); font-size: 13px; text-align: center; background: var(--surface-soft);
+.empty { padding: 20px; color: var(--ink-faint); text-align: center; font-size: 14px; }
+@media (max-width: 960px) {
+  .plaza { width: calc(100% - 32px); padding-top: 24px; }
+  .join-bar { grid-template-columns: auto minmax(0,1fr) auto minmax(0,1fr); }
+  .join-bar .btn { grid-column: span 2; }
+  .game-group-head { gap: 8px; padding: 12px; }
+  .game-group-head .game-icon { width: 48px; height: 48px; }
+  .game-group-head h2 { font-size: 16px; }
 }
-@media (max-width: 640px) {
-  .plaza { width: calc(100% - 32px); padding-top: 28px; }
-  .join-bar input.code, .join-bar input.name { width: 120px; }
+@media (max-width: 760px) {
+  #plaza-groups { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .plaza-head { gap: 8px; margin-bottom: 14px; }
+  .plaza-head { padding: 16px; background-position: calc(100% + 50px) center; }
+  .plaza-head p { max-width: 52%; }
+  .join-bar { padding: 14px; grid-template-columns: auto minmax(0,1fr); }
+  .empty { padding: 12px; font-size: 13px; }
+}
+@media (max-width: 520px) {
+  .plaza-head { background-image: linear-gradient(90deg, #e2f3e7 45%, transparent 65%), url(/meadow.svg);
+    background-size: 100% 100%, auto 100%; background-position: center, calc(100% + 102px) bottom; }
+  .plaza-head h1 { font-size: 23px; }
+  .plaza-head p { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .game-group-head .count { display: none; }
 }

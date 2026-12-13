@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 272" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#ccece0"/><stop offset="1" stop-color="#f5f6cf"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#e2f3e7"/><stop offset=".35" stop-color="#e2f3e7" stop-opacity=".97"/><stop offset=".56" stop-color="#e2f3e7" stop-opacity="0"/>
+    </linearGradient>
+    <g id="cloud" fill="#fffef2">
+      <path d="M1 32q-1-14 21-15C27-6 65-9 71 14q19-5 23 10 21-2 20 8Z"/>
+    </g>
+    <g id="leaves" stroke="#4a9879" stroke-width="2" stroke-linejoin="round">
+      <path d="M0 47Q-37 29-33 12q8-9 27 18Q-23-17-5-10 6-6 8 28q9-36 24-32 10 5-6 30 29-18 30-4 2 13-29 25Z" fill="#79c297"/>
+      <path d="m-5 35-15-13M9 41 1 12m14 27 9-24m5 22 13-9"/>
+    </g>
+    <g id="flower">
+      <path d="M0 2v20m0-5q2-10 10-9-2 8-10 9" stroke="#539c71" fill="#539c71" stroke-width="2"/>
+      <path d="M0-5C5-17 13-7 6-3 19-6 16 8 6 4 14 14-1 18 0 6-6 18-17 7-6 3-20 5-13-10-5-3-11-13 1-15 0-5" fill="#fffdf0"/>
+      <circle r="4" fill="#f6b441"/>
+    </g>
+    <path id="star" d="M0-13Q2-2 11 0 2 2 0 13-2 2-11 0-2-2 0-13Z" fill="#ffcb47" stroke="#986827" stroke-width="2"/>
+    <g id="coin" stroke="#915824" stroke-width="2.8">
+      <ellipse rx="16" ry="20" cx="5" fill="#f8a431"/>
+      <path d="M18-10h5m-4 8h6m-7 9h6m-10 7h6" stroke-width="1.6"/>
+      <ellipse rx="16" ry="20" fill="#ffdb5e"/>
+      <ellipse rx="11" ry="14" stroke="#efa533" stroke-width="2.2"/>
+      <path d="M0-7V7" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M-10-8q2-5 6-6" stroke="#fff5bd" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <!-- 远景与草地 -->
+  <path fill="url(#sky)" d="M0 0h1120v272H0z"/>
+  <circle cx="1021" cy="103" r="58" fill="#ffe897"/>
+  <use href="#cloud" transform="translate(893 72) scale(1.26)"/>
+  <use href="#cloud" transform="translate(523 74) scale(1.2)"/>
+  <use href="#cloud" transform="translate(676 27) scale(.56)"/>
+  <use href="#cloud" transform="translate(1045 22) scale(.9)"/>
+  <path d="M231 281Q475 113 651 153t232 39q149-51 237-70v151H350" fill="#afdcb6"/>
+  <path d="M280 280Q558 171 686 201t239-4q118-57 195-31v110H365" fill="#85c9a6"/>
+  <path d="M376 272q119-61 336-29t408-18v50H376" fill="#b8db88"/>
+  <path d="M0 0h720v272H0z" fill="url(#mist)"/>
+  <path d="M430 272q158-54 366-28t324-38v68" fill="#c7e69b"/>
+  <g stroke="#63b586" stroke-width="3" stroke-linecap="round">
+    <path d="m489 265-5-4m13 3 3-7m116-55-4-6m12 6 3-5m395-25-3-6m10 6 5-6m-63 101 6-6m-12 5-2-5"/>
+  </g>
+  <use href="#leaves" transform="translate(1102 201) scale(1.65)"/>
+  <use href="#leaves" transform="translate(1048 242) scale(1.12)"/>
+  <use href="#leaves" transform="translate(622 244) scale(1.1)"/>
+  <use href="#leaves" transform="translate(564 260) scale(.74)"/>
+  <use href="#flower" transform="translate(660 250) scale(.8)"/>
+  <use href="#flower" transform="translate(584 225) scale(.92)"/>
+  <use href="#flower" transform="translate(1090 249) scale(1.1)"/>
+  <use href="#flower" transform="translate(1019 223) scale(.84)"/>
+  <use href="#flower" transform="translate(992 239) scale(.55)"/>
+  <ellipse cx="827" cy="261" rx="146" ry="11" fill="#498857" opacity=".26"/>
+  <!-- 小兔与手柄 -->
+  <g transform="translate(75 17) scale(.91)" stroke="#293f39" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M744 203q-26 13-17 46 12 23 102 15 97 7 101-19 6-26-29-51Z" fill="#fffcef"/>
+    <g transform="rotate(-8 821 159)">
+      <path d="M758 100C703 13 747-30 790 82q21-5 43-1 32-115 71-68 13 24-32 82 58 22 59 74 2 61-105 66-116 3-119-64-2-42 51-71Z" fill="#fffdf1"/>
+      <path d="M761 88c-41-77-9-83 17-4zm84-8c22-84 66-88 17 7Z" stroke="none" fill="#ffb6a2"/>
+      <path d="M711 177c10 32 46 43 113 41 45 0 93-17 104-49 0 41-39 63-105 64-65 1-103-10-112-56" stroke="none" fill="#f3e7d4"/>
+      <g fill="#293f39" stroke="none">
+        <ellipse cx="772" cy="150" rx="8" ry="11"/><ellipse cx="865" cy="150" rx="8" ry="11"/>
+        <circle cx="770" cy="146" r="2.8" fill="#fff"/><circle cx="863" cy="146" r="2.8" fill="#fff"/>
+        <ellipse cx="748" cy="168" rx="16" ry="9" fill="#ffa697"/><ellipse cx="890" cy="168" rx="16" ry="9" fill="#ffa697"/>
+      </g>
+      <path d="M804 158q6 9 15 0 7 9 15 0" stroke-width="3.6"/>
+      <path d="M809 162q9 25 20 0l-10-3Z" fill="#ef8873" stroke-width="3"/>
+      <path d="M741 168h4m138 0h4" stroke="#ffd3bf" stroke-width="3"/>
+    </g>
+    <path d="M760 196q-17-11-31-6 2 16 12 23-18 7-20 24 29 5 45-19" fill="#ff9c46"/>
+    <path d="M752 189q54 24 136 1l-5 19q-80 25-130 0Z" fill="#ffc04f"/>
+    <g transform="rotate(5 823 217)">
+      <path d="M755 199v-10q0-6 7-6h22q6 0 6 9m64 0q0-9 6-9h22q7 0 7 6v10" fill="#52796b"/>
+      <path d="M754 194q11-8 37-5l64 1q31-5 39 13 11 20 7 45-4 27-26 12l-18-15h-69l-20 17q-27 16-25-23 1-33 11-45Z" fill="#337561"/>
+      <path d="M754 198q10-11 37-7l64 1q32-6 38 15 13 36-8 35l-27-10h-70q-40 17-41-6Z" fill="#59af91" stroke="none"/>
+      <path d="M755 211q3-16 20-15m84 1q18-4 23 3" stroke="#94dabb" stroke-width="3.4"/>
+      <path d="M775 204h10v10h10v10h-10v10h-10v-10h-10v-10h10Z" fill="#26423f" stroke-width="2"/>
+      <circle cx="858" cy="223" r="8.3" fill="#ffd454" stroke-width="3.3"/>
+      <circle cx="875" cy="208" r="8.3" fill="#ff8372" stroke-width="3.3"/>
+      <path d="M813 224h5m10 0h5"/>
+      <path d="M749 245q-39 0-32-30 2-21 22-20 12 0 14 9 11 4 9 16 6 18-13 25Zm151 0q36-4 26-33-6-17-21-16-11 0-13 9-11 5-8 16-3 21 16 24Z" fill="#fffdf1"/>
+      <path d="m753 204-9 1m18 15-10-1m140-14 9 1m-17 15 10-2" stroke-width="3"/>
+    </g>
+  </g>
+  <g stroke="#3f7466" stroke-width="3.8" stroke-linecap="round">
+    <path d="m695 98-14-11m11 24-22-1m256-15 12-15m-2 25 14-5"/>
+  </g>
+  <use href="#coin" transform="translate(615 114) rotate(-24) scale(1.04)"/>
+  <use href="#coin" transform="translate(985 155) rotate(23) scale(.94)"/>
+  <use href="#star" x="666" y="159"/>
+  <use href="#star" x="570" y="64"/>
+  <use href="#star" x="960" y="41"/>
+  <use href="#star" x="1063" y="141"/>
+  <path d="M0 24C-40-1-13-21 0-6 13-21 40-1 0 24Z" transform="translate(812 57) rotate(13) scale(.74)" fill="#ff8c80" stroke="#864c3d" stroke-width="3.8"/>
+</svg>

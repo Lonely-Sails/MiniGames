@@ -9,25 +9,25 @@
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/games/drawguess/style.css">
   <script src="/compat.js" defer></script>
+  <script src="/game-icons.js" defer></script>
   <script src="/net.js" defer></script>
   <script src="/room.js" defer></script>
   <script src="/games/drawguess/game.js" defer></script>
 </head>
 <body data-game="drawguess">
-  <header class="topbar game-topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
-      </span>
-      <span>游戏库</span>
-    </a>
-    <span class="crumb">/ 你画我猜</span>
-    <a class="nav-link" href="/plaza">联机广场</a>
+  <header class="topbar site-bar game-topbar">
+    <a class="brand" href="/"><img src="/favicon.svg" width="40" height="38" alt="">离线小游戏</a>
+    <nav aria-label="主导航">
+      <a class="nav-link" href="/" aria-current="location"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>游戏库</a>
+      <a class="nav-link" href="/plaza"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2a6 5 0 0 1 4 5v1"/></svg>联机广场</a>
+    </nav>
     <div class="spacer"></div>
+    <span class="badge"><span class="dot"></span>本地运行</span>
   </header>
 
   <main class="draw-app">
     <div class="game-head">
+        <span class="title-art" data-icon="brush"></span>
       <div>
         <h1>你画我猜</h1>
         <p>一人提笔，众人猜词。局域网联机，同一房间最多 8 人。</p>
@@ -38,16 +38,17 @@
 
     <!-- 入口：创建 / 加入房间（RoomClient 绑定） -->
     <section class="net-panel" id="entry-view">
+      <span class="entry-icon" data-icon="brush"></span>
       <h2>创建或加入房间</h2>
       <p class="sub">把房间号告诉朋友，人齐后由房主开始。无需安装，打开网页即可玩。</p>
       <div class="net-grid">
         <div>
-          <h3>创建房间</h3>
+          <h3 data-mark="pad">创建房间</h3>
           <div class="field"><label for="player-name">你的昵称</label><input id="player-name" maxlength="16" value="玩家"></div>
           <button class="btn primary" id="create-room-btn" type="button">创建房间</button>
         </div>
         <div>
-          <h3>加入房间</h3>
+          <h3 data-mark="bunny">加入房间</h3>
           <div class="field"><label for="room-input">房间号</label><input id="room-input" class="code" maxlength="6" placeholder="6 位房间号"></div>
           <div class="field"><label for="join-name">你的昵称</label><input id="join-name" maxlength="16" value="玩家"></div>
           <button class="btn" id="join-room-btn" type="button">加入房间</button>
@@ -58,7 +59,8 @@
 
     <!-- 房间大厅（RoomClient 绑定） -->
     <section class="net-panel room-view" id="room-view" hidden>
-      <h2>房间号</h2>
+      <div class="room-art" data-icon="brush"></div>
+        <h2>房间号</h2>
       <div class="room-code-row">
         <span class="room-code" id="room-code"></span>
         <button class="btn small" id="copy-code-btn" type="button">复制</button>
@@ -92,7 +94,7 @@
 
       <aside class="side-panel">
         <section class="panel word-panel" id="word-panel">
-          <h3>身份</h3>
+          <h3 data-mark="bunny">身份</h3>
           <div class="role" id="role-label">等待中</div>
           <div class="word-card">
             <small id="word-caption">题目</small>
@@ -102,13 +104,14 @@
         </section>
 
         <section class="panel tools-panel">
-          <h3>画笔</h3>
+          <h3 data-mark="paint">画笔</h3>
           <div class="swatches" id="swatches">
             <button type="button" class="swatch active" data-color="#333a44" title="墨黑" aria-label="墨黑" style="background:#333a44"></button>
-            <button type="button" class="swatch" data-color="#d09a72" title="杏色" aria-label="杏色" style="background:#d09a72"></button>
-            <button type="button" class="swatch" data-color="#7fa9a0" title="青灰" aria-label="青灰" style="background:#7fa9a0"></button>
-            <button type="button" class="swatch" data-color="#e08477" title="珊瑚" aria-label="珊瑚" style="background:#e08477"></button>
-            <button type="button" class="swatch" data-color="#5b8db8" title="湖蓝" aria-label="湖蓝" style="background:#5b8db8"></button>
+            <button type="button" class="swatch" data-color="#f4af34" title="蜂蜜黄" aria-label="蜂蜜黄" style="background:#f4af34"></button>
+            <button type="button" class="swatch" data-color="#38a876" title="薄荷绿" aria-label="薄荷绿" style="background:#38a876"></button>
+            <button type="button" class="swatch" data-color="#ed6353" title="珊瑚" aria-label="珊瑚" style="background:#ed6353"></button>
+            <button type="button" class="swatch" data-color="#398bcd" title="湖蓝" aria-label="湖蓝" style="background:#398bcd"></button>
+            <button type="button" class="swatch" data-color="#9a70d4" title="丁香紫" aria-label="丁香紫" style="background:#9a70d4"></button>
           </div>
           <div class="widths" id="widths">
             <button type="button" class="width-btn" data-width="3">细</button>
@@ -123,12 +126,12 @@
         </section>
 
         <section class="panel scores-panel">
-          <h3>积分榜</h3>
+          <h3 data-mark="trophy">积分榜</h3>
           <div class="scores" id="scores"></div>
         </section>
 
         <section class="panel chat-panel">
-          <h3>聊天 / 猜词</h3>
+          <h3 data-mark="chat">聊天 / 猜词</h3>
           <div class="chat-log" id="chat-log" aria-live="polite"></div>
           <form class="guess-form" id="guess-form">
             <input id="guess-input" maxlength="24" placeholder="输入你的猜测…" autocomplete="off" disabled>
@@ -142,20 +145,21 @@
   <!-- 统一开局封面：先读规则再进入联机大厅 -->
   <div class="start-gate" id="start-gate">
     <div class="start-gate-card">
-      <h2>游戏规则</h2>
-      <p>你画我猜 · 局域网联机</p>
+      <div class="gate-art" data-icon="brush"></div>
+      <h2>你画我猜</h2>
+      <p>2–8 人联机 · 同一 Wi-Fi 下就能玩</p>
       <ul>
         <li>至少 2 人入房，由<strong>房主点击“开始游戏”</strong>开局。</li>
         <li>轮流作画，其他人抢答；<strong>每轮 60 秒</strong>，猜对者接棒下一题。</li>
         <li>画师可用积分购买提示；总轮数随人数增加。</li>
       </ul>
-      <button class="btn primary" id="start-game-btn" type="button">开始游戏</button>
+      <button class="btn primary" id="start-game-btn" type="button">进入大厅</button>
     </div>
   </div>
 
   <!-- 标准结果弹层：ID 由 room.js 使用，这里不重复定义逻辑 -->
   <div class="result-overlay" id="result-overlay" hidden>
-    <div class="result-card">
+    <div class="result-card" data-mark="trophy">
       <h2 id="result-title">对局结束</h2>
       <p id="result-detail"></p>
       <div class="result-actions">

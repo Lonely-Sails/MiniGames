@@ -7,17 +7,7 @@
   var GRID = 16;                 // 单机与联机统一的棋盘格数
   var SPEEDS = { slow: 190, normal: 135, fast: 85 };
   var STORAGE_KEY = 'minigames.snake.best';
-  var COLORS = {
-    bg: '#eef2ee',
-    cellA: '#e9efea',
-    cellB: '#e4ebe5',
-    snake: '#609c83',
-    snakeLight: '#7fb69a',
-    head: '#4a886f',
-    eye: '#ffffff',
-    fruit: '#e08477',
-    fruitLeaf: '#7fb69a'
-  };
+  var playerColors = ['#e76856', '#e6a42d', '#408bd1', '#419465', '#9375cf', '#db67a3', '#379ca5', '#ad7954'];
 
   var canvas = document.getElementById('board');
   var ctx = canvas.getContext('2d');
@@ -59,67 +49,115 @@
   ui.best.textContent = best;
 
   /* ---------- 绘制：单机和联机共用 ---------- */
-  function cellSize() { return canvas.width / GRID; }
+  var ink = '#284c3c';
+  function oval(x, y, rx, ry, color) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function apple(f) {
+    ctx.save();
+    ctx.translate((f.x + .5) * 40, (f.y + .5) * 40 + 2);
+    oval(0, 13, 13, 3, '#38643e29');
+    ctx.strokeStyle = '#683930';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.bezierCurveTo(-22, -19, -15, 18, 0, 12);
+    ctx.bezierCurveTo(14, 19, 23, -19, 0, -9);
+    ctx.fillStyle = '#ff6256';
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.lineTo(-3, -16);
+    ctx.moveTo(-1, -11);
+    ctx.quadraticCurveTo(1, -19, 11, -18);
+    ctx.quadraticCurveTo(10, -10, -1, -11);
+    ctx.fillStyle = '#74c65b';
+    ctx.fill();
+    ctx.stroke();
+    oval(-8, -4, 2.3, 3.1, '#fff6d9');
+    ctx.restore();
+  }
+
+  function drawSnake(snake) {
+    var body = snake.body;
+    if (!body.length) return;
+    var head = body[0], dir = snake.direction;
+    ctx.save();
+    ctx.translate(20, 20);
+    ctx.beginPath();
+    for (var i = 0; i < body.length; i++) ctx.lineTo(body[i].x * 40, body[i].y * 40);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 31;
+    ctx.stroke();
+    ctx.strokeStyle = snake.color;
+    ctx.lineWidth = 25;
+    ctx.stroke();
+    for (i = 1; i < body.length; i++) {
+      var x = body[i].x * 40, y = body[i].y * 40;
+      oval(x, y, 6, 6, '#fffcc477');
+      oval(x - 6, y - 6, 2, 2, '#fffbc8');
+    }
+    ctx.translate(head.x * 40, head.y * 40);
+    ctx.rotate(Math.atan2(dir.y, dir.x));
+    oval(0, 0, 18, 18.5, snake.color);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    oval(10, 0, 6.5, 11, '#fff4b5');
+    for (var sign = -1; sign <= 1; sign += 2) {
+      oval(1, sign * 8, 5.3, 4.3, ink);
+      oval(3, sign * 7, 1.8, 1.6, '#fff');
+      oval(-5, sign * 12, 3, 1.8, '#ff9e82');
+    }
+    ctx.beginPath();
+    ctx.moveTo(10, -4);
+    ctx.quadraticCurveTo(15, 0, 10, 4);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   function drawBoard(foods, snakes) {
-    var cell = cellSize();
-    ctx.fillStyle = COLORS.bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 棋盘格（与单机完全一致的淡绿格纹）
+    ctx.save();
+    ctx.scale(canvas.width / 640, canvas.height / 640);
+    ctx.lineJoin = ctx.lineCap = 'round';
     for (var y = 0; y < GRID; y++) {
       for (var x = 0; x < GRID; x++) {
-        ctx.fillStyle = (x + y) % 2 ? COLORS.cellA : COLORS.cellB;
-        ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+        ctx.fillStyle = (x + y) % 2 ? '#e3f5ce' : '#cfebbc';
+        ctx.fillRect(x * 40, y * 40, 40, 40);
+        // 草簇固定在格内，转向时不会闪动。
+        if ((x * 7 + y * 11 + x * y) % 17 === 2) {
+          ctx.strokeStyle = '#95c98b88';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x * 40 + 15, y * 40 + 20);
+          ctx.lineTo(x * 40 + 18, y * 40 + 24);
+          ctx.moveTo(x * 40 + 22, y * 40 + 22);
+          ctx.lineTo(x * 40 + 25, y * 40 + 16);
+          ctx.stroke();
+        }
       }
     }
+    foods.forEach(apple);
+    snakes.forEach(drawSnake);
+    ctx.restore();
+  }
 
-    // 果实
-    (foods || []).forEach(function (f) {
-      if (!f) return;
-      var fx = f.x * cell + cell / 2;
-      var fy = f.y * cell + cell / 2;
-      ctx.fillStyle = COLORS.fruit;
-      ctx.beginPath();
-      ctx.arc(fx, fy + 1, cell * .31, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = COLORS.fruitLeaf;
-      ctx.beginPath();
-      ctx.ellipse(fx + cell * .1, fy - cell * .27, cell * .13, cell * .07, -0.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.beginPath();
-      ctx.arc(fx - cell * .1, fy - cell * .08, cell * .07, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // 每条蛇：从尾到头，圆角矩形逐节绘制，带眼睛
-    (snakes || []).forEach(function (snake) {
-      if (!snake || !snake.body || !snake.body.length) return;
-      var color = snake.color || COLORS.snake;
-      for (var i = snake.body.length - 1; i >= 0; i--) {
-        var seg = snake.body[i];
-        if (seg.x < 0 || seg.y < 0 || seg.x >= GRID || seg.y >= GRID) continue;
-        var pad = i === 0 ? 2 : 3;
-        var radius = i === 0 ? 9 : 7;
-        roundRect(seg.x * cell + pad, seg.y * cell + pad, cell - pad * 2, cell - pad * 2, radius);
-        ctx.fillStyle = i === 0 ? COLORS.head : (i % 2 ? color : COLORS.snakeLight);
-        ctx.fill();
-      }
-      var head = snake.body[0];
-      var cx = head.x * cell + cell / 2;
-      var cy = head.y * cell + cell / 2;
-      var dir = snake.direction || { x: 1, y: 0 };
-      var offsets = dir.x !== 0
-        ? [{ x: dir.x * 6, y: -5 }, { x: dir.x * 6, y: 5 }]
-        : [{ x: -5, y: dir.y * 6 }, { x: 5, y: dir.y * 6 }];
-      ctx.fillStyle = COLORS.eye;
-      offsets.forEach(function (o) {
-        ctx.beginPath();
-        ctx.arc(cx + o.x, cy + o.y, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    });
+  // 碎星跟随棋盘缩放，不需要给按步更新的棋盘增加逐帧重绘。
+  function bite(head) {
+    if (!head || window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var spark = document.createElement('span');
+    spark.className = 'bite';
+    spark.setAttribute('aria-hidden', 'true');
+    spark.style.left = (head.x + .5) * 100 / GRID + '%';
+    spark.style.top = (head.y + .5) * 100 / GRID + '%';
+    canvas.parentNode.appendChild(spark);
+    setTimeout(function () { spark.parentNode.removeChild(spark); }, 450);
   }
 
   function draw() {
@@ -129,30 +167,16 @@
         return;
       }
       var snakes = [];
-      (online.players || []).forEach(function (p) {
+      (online.players || []).forEach(function (p, index) {
         if (p.alive === false) return;
-        snakes.push({ body: p.body || [], direction: p.direction || { x: 1, y: 0 }, color: p.color });
+        snakes.push({ body: p.body || [], direction: p.direction || { x: 1, y: 0 }, color: playerColors[index] });
       });
       drawBoard(online.food || [], snakes);
     } else {
       if (!state) return;
-      var me = { body: state.snake, direction: state.direction, color: COLORS.snake };
+      var me = { body: state.snake, direction: state.direction, color: '#87d766' };
       drawBoard(state.fruit ? [state.fruit] : [], [me]);
     }
-  }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
   }
 
   /* ---------- 单机逻辑 ---------- */
@@ -178,7 +202,7 @@
     };
     placeFruit();
     updateUI();
-    showOverlay('◕', '准备好了吗？', '规则：吃掉果实让蛇变长，撞墙或咬到自己就结束。方向键 / WASD 控制方向，空格开始 / 暂停，手机可在棋盘上滑动。', '开始游戏');
+    showOverlay('', '准备好了吗？', '滑动棋盘或按方向键转弯，吃掉果实。别撞墙，也别咬到自己。', '开始游戏');
     draw();
   }
 
@@ -205,7 +229,7 @@
     if (state.phase === 'running') {
       state.phase = 'paused';
       clearTimeout(timer);
-      showOverlay('❚❚', '已暂停', '歇一会儿，随时继续', '继续游戏');
+      showOverlay('pause', '已暂停', '歇一会儿，随时继续', '继续游戏');
     } else if (state.phase === 'paused') {
       state.phase = 'running';
       ui.overlay.classList.add('hidden');
@@ -215,7 +239,8 @@
   }
 
   function showOverlay(icon, title, text, button) {
-    ui.icon.textContent = icon;
+    if (icon) ui.icon.innerHTML = window.GameIcons.doodle(icon);
+    else ui.icon.innerHTML = window.GameIcons.svg({ icon: 'snake' });
     ui.titleOverlay.textContent = title;
     ui.text.textContent = text;
     ui.button.textContent = button;
@@ -244,6 +269,7 @@
     state.snake.unshift(next);
     var ate = state.fruit && next.x === state.fruit.x && next.y === state.fruit.y;
     if (ate) {
+      bite(next);
       state.score += 10;
       if (state.score > best) {
         best = state.score;
@@ -264,7 +290,7 @@
     clearTimeout(timer);
     updateUI();
     draw();
-    showOverlay('✕', '游戏结束', '本次得分 ' + state.score + ' 分 · 最高分 ' + best + ' 分', '再来一局');
+    showOverlay('trophy', '游戏结束', '本次得分 ' + state.score + ' 分 · 最高分 ' + best + ' 分', '再来一局');
   }
 
   function turn(dx, dy) {
@@ -281,6 +307,12 @@
   }
 
   function renderOnline(msg) {
+    if (online && msg.tick > online.tick) {
+      msg.players.forEach(function (p, index) {
+        var previous = online.players[index];
+        if (previous && p.id === previous.id && p.score > previous.score) bite(p.body[0]);
+      });
+    }
     online = msg;
     onlinePlayers = msg.players || [];
     if (msg.me) myId = msg.me;
@@ -294,12 +326,12 @@
     if (sig !== lastPlayersSig) {
       lastPlayersSig = sig;
       ui.players.innerHTML = '';
-      onlinePlayers.forEach(function (p) {
+      onlinePlayers.forEach(function (p, index) {
         var row = document.createElement('div');
         row.className = 'online-player' + (p.alive ? '' : ' dead') + (p.id === myId ? ' is-me' : '');
         var chip = document.createElement('span');
         chip.className = 'chip';
-        chip.style.background = p.color || '#7fa9a0';
+        chip.style.background = playerColors[index];
         var name = document.createElement('span');
         name.className = 'pname';
         name.textContent = p.name + (p.id === myId ? '（我）' : '');
@@ -353,6 +385,10 @@
         renderOnline(msg);
       },
       onLobby: function (msg) {
+        if (!msg.started && mode === 'online') {
+          $('local-view').hidden = true;
+          $('online-view').hidden = false;
+        }
         // 房间建立/更新时拿到自己的 id，联机棋盘要用它标出「我」
         if (msg.players && window.snakeRoom && window.snakeRoom.me) myId = window.snakeRoom.me;
       },
@@ -477,7 +513,7 @@
   reset();
 
   // 从联机广场跳转过来：自动切到联机模式并加入指定房间。
-  if (/[?&]room=/.test(location.search)) {
+  if (/[?&](room=|mode=online(?:&|$))/.test(location.search)) {
     var onlineButton = document.querySelector('#mode-switch button[data-mode="online"]');
     if (onlineButton) onlineButton.click();
   }

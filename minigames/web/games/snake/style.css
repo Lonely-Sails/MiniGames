@@ -1,18 +1,15 @@
 /* 贪吃蛇 · 棋盘、棋子、果实全部由 Canvas 绘制 */
 .snake-app {
-  width: min(1240px, calc(100% - 40px));
+  width: min(1040px, calc(100% - 40px));
   margin: 0 auto;
   padding: 26px 0 34px;
 }
 
-.game-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
-.game-head h1 { margin: 0; font-size: 25px; letter-spacing: -.5px; }
-.game-head p { margin: 3px 0 0; color: var(--ink-soft); font-size: 13px; }
 .score-strip { display: flex; gap: 9px; }
 .score-item {
   min-width: 100px; padding: 8px 18px;
   background: var(--surface); border: 1px solid var(--line);
-  border-radius: 9px; text-align: center;
+  border-radius: var(--radius-sm); text-align: center;
 }
 .score-item small { display: block; color: var(--ink-faint); font-size: 10px; }
 .score-item strong { font-size: 18px; }
@@ -23,10 +20,10 @@
   width: min(640px, 100%);
   aspect-ratio: 1 / 1;
   flex: 0 0 auto;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 12px 30px rgba(58, 66, 76, .08);
+  box-shadow: var(--shadow);
   background: #eef2ee;
 }
 #board { display: block; width: 100%; height: 100%; }
@@ -35,8 +32,8 @@
   position: absolute; inset: 0;
   display: grid; place-items: center;
   padding: 20px;
-  background: rgba(244, 247, 244, .82);
-  backdrop-filter: blur(5px);
+  background: rgba(221, 246, 222, .62);
+  backdrop-filter: blur(2px);
   transition: opacity .2s ease;
 }
 .board-overlay.hidden { opacity: 0; pointer-events: none; }
@@ -46,7 +43,7 @@
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   box-shadow: 0 10px 24px rgba(58, 66, 76, .1);
 }
 .overlay-icon { font-size: 36px; color: var(--accent); margin-bottom: 6px; }
@@ -58,7 +55,7 @@
 .board-result {
   position: absolute; inset: 0; z-index: 5;
   background: rgba(244, 247, 244, .86);
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(2px);
 }
 .board-result .result-card {
   width: min(340px, 100%);
@@ -67,14 +64,6 @@
 }
 
 .side-panel { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 14px; }
-.panel {
-  padding: 16px 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-sm);
-}
-.panel h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: .5px; }
 .key-grid {
   display: grid;
   grid-template-columns: repeat(3, 34px);
@@ -112,7 +101,7 @@
   transition: all .16s ease;
 }
 .speed-btn:hover { border-color: #cfd8d2; }
-.speed-btn.active { background: var(--accent-soft); border-color: #c5ddd3; color: #4e8576; }
+
 
 .stat-row {
   display: flex; justify-content: space-between; align-items: center;
@@ -138,12 +127,12 @@
 }
 .online-player.dead { opacity: .5; text-decoration: line-through; }
 .online-player .chip { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; }
-.online-player .pname { flex: 1; }
+.online-player .pname { flex: 1; overflow-wrap: anywhere; }
 .online-player .pscore { font-weight: 700; color: var(--ink-soft); }
 .online-player.is-me { box-shadow: inset 0 0 0 1px var(--accent); }
 
 @media (min-width: 761px) and (max-width: 1100px) {
-  .board-shell { width: min(520px, 100%); }
+  .board-shell { width: min(520px, calc(100% - 286px)); }
 }
 @media (max-width: 760px) {
   .snake-app { width: calc(100% - 24px); padding-top: 18px; }
@@ -151,8 +140,32 @@
   .board-shell { width: 100%; max-width: 640px; }
   .side-panel { width: 100%; }
   .panel { padding: 13px 16px; }
-  .stats-panel { display: none; }
+  .stats-panel:not(#online-players-panel) { display: none; }
+}
+@media (max-width: 560px) {
+  .game-head { align-items: center; gap: 10px; }
+  .game-head h1 { font-size: 22px; }
+  .game-head p { font-size: 12px; }
+  .score-item { min-width: 60px; padding: 5px; }
+  .board-overlay { padding: 10px; }
+  .overlay-card { padding: 14px 16px; }
+  .overlay-icon svg { width: 60px; height: 60px; }
+  .overlay-card p { margin-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+#board { touch-action: none; }
+.speed-btn.active { background: var(--accent); color: white; border-color: var(--accent-deep); }
+.bite { position: absolute; pointer-events: none; width: 0; height: 0; animation: scatter .42s ease-out forwards; }
+.bite::before, .bite::after {
+  content: ""; position: absolute; border-radius: 50%; width: 7px; height: 7px;
+  box-shadow: -17px -21px #ffb535, 16px -24px white, -15px 21px white, 18px 17px #ff9469;
+}
+.bite::after { transform: rotate(45deg) scale(.65); }
+@keyframes scatter {
+  from { transform: scale(.35); }
+  55% { opacity: 1; }
+  to { transform: scale(1.55); opacity: 0; }
 }

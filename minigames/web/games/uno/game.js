@@ -20,6 +20,56 @@
   var localStarted = false;    // 单机牌局是否已由「开始游戏」启动
   var drawNotice = '';         // 摸牌提示，显示在状态栏，随下一次状态更新保留
 
+  var SAVE_KEY = 'minigames.uno.local.v1';
+
+  function saveLocal() {
+    try {
+      if (state.finished) localStorage.removeItem(SAVE_KEY);
+      else localStorage.setItem(SAVE_KEY, JSON.stringify({ game: state, notice: drawNotice }));
+    } catch (err) { /* 禁用本地存储时仍可正常玩牌 */ }
+  }
+
+  function restoreLocal() {
+    var saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (!saved) return false;
+      var game = saved.game;
+      var keys = buildDeck().map(cardKey);
+      function validPile(cards) {
+        return Array.isArray(cards) && cards.every(function (card) {
+          return typeof card.color === 'string' && typeof card.value === 'string' &&
+            keys.indexOf(cardKey(card)) !== -1;
+        });
+      }
+      if (game.finished || !validPile(game.deck) || !validPile(game.discard) || !game.discard.length ||
+          !Array.isArray(game.players) || game.players.length !== 4 ||
+          !game.players.every(function (player, i) {
+            return player.name === (i ? BOT_NAMES[i - 1] : '你') && validPile(player.hand) && player.hand.length;
+          }) || [0, 1, 2, 3].indexOf(game.turn) < 0 || COLORS.indexOf(game.currentColor) < 0 ||
+          [1, -1].indexOf(game.direction) < 0 || typeof game.wins !== 'number' ||
+          typeof game.round !== 'number' || typeof game.pendingDraw !== 'number' ||
+          (game.unoGrace && !game.players[game.unoGrace.index]) ||
+          (game.pendingWild !== null && game.players[0].hand[game.pendingWild].color !== 'wild')) return false;
+    } catch (err) { return false; }
+    state = saved.game;
+    state.frozen = false;
+    drawNotice = saved.notice || '';
+    localStarted = true;
+    dismissGate();
+    render();
+    if (state.unoGrace) scheduleUnoPenalty(state.unoGrace);
+    if (state.pendingWild !== null) $('color-overlay').hidden = false;
+    resumeTurn();
+    return true;
+  }
+
+  function resumeTurn() {
+    if (!state || state.finished) return;
+    if (state.turn !== 0) scheduleBotTurn(BOT_STEP);
+    else if (state.passAt) schedulePass();
+  }
+
   // 规则遮罩是否仍在显示。可见时忽略一切游戏输入。
   function gateVisible() {
     var gate = $('start-gate');
@@ -114,7 +164,7 @@
     el.innerHTML =
       '<div class="card-face"></div>' +
       '<span class="corner">' + text + '</span>' +
-      '<span class="value">' + text + '</span>' +
+      '<span class="value' + (text.length > 1 ? ' pair' : '') + '">' + text + '</span>' +
       '<span class="corner bottom">' + text + '</span>';
     return el;
   }
@@ -152,6 +202,7 @@
   }
 
   function render() {
+    saveLocal();
     $('round-num').textContent = state.round;
     $('wins-num').textContent = state.wins;
     var top = state.discard[state.discard.length - 1];
@@ -199,7 +250,7 @@
     bar.classList.toggle('my-turn', state.turn === 0 && !state.finished);
 
     var myCount = state.players[0].hand.length;
-    var inGrace = state.unoGrace && state.unoGrace.player === state.players[0];
+    var inGrace = state.unoGrace && state.unoGrace.index === 0;
     var canCallUno = !state.finished && !state.players[0].saidUno &&
       (inGrace && myCount === 1 || state.turn === 0 && myCount === 2);
     $('uno-btn').hidden = !canCallUno;
@@ -213,7 +264,7 @@
       var playable = hasPlayable(state.players[0], top);
       if (state.pendingDraw > 0 && playable) {
         status.textContent = drawNotice || ('罚牌累计 ' + state.pendingDraw +
-          ' 张：出 +2 / +4 叠加顺延，或点「摸牌」认罚。');
+          '  张，请出 +2 或 +4 叠加顺延。');
       } else {
         status.textContent = drawNotice || (!playable
           ? (state.pendingDraw > 0
@@ -361,10 +412,16 @@
       '再来一局', newRound.bind(null, true));
   }
 
+  function scheduleUnoPenalty(grace) {
+    setTimeout(function () {
+      if (state.finished || state.unoGrace !== grace) return;
+      applyUnoPenalty(state.players[grace.index]);
+    }, Math.max(0, grace.expiresAt - Date.now()));
+  }
+
   function applyUnoPenalty(player) {
-    if (player.saidUno || !state.unoGrace || state.unoGrace.player !== player) return;
     state.unoGrace = null;
-    if (player.hand.length !== 1) return;
+    if (player.saidUno || player.hand.length !== 1) { saveLocal(); return; }
     var got = drawFromDeck(player, 1);
     drawNotice = playerIndexName(player) + ' 忘了喊 UNO，强制摸了 ' + got + ' 张牌。';
     setStatus(drawNotice);
@@ -377,19 +434,15 @@
     player.hand.splice(index, 1);
     state.discard.push(card);
     state.drew = false;
+    state.passAt = null;
     // 剩一张要喊 UNO：给 2 秒宽限，超时或忘记则强制摸一张。
     if (player.hand.length === 1 && !player.saidUno) {
-      state.unoGrace = { player: player, stamp: (player.unoStamp || 0) + 1 };
-      player.unoStamp = state.unoGrace.stamp;
-      var grace = state.unoGrace;
+      state.unoGrace = { index: playerIndex, expiresAt: Date.now() + 2000 };
+      scheduleUnoPenalty(state.unoGrace);
       if (playerIndex === 0) {
         drawNotice = '只剩一张！点「喊 UNO」申报，否则 2 秒后强制摸牌。';
         setStatus(drawNotice);
       }
-      setTimeout(function () {
-        if (!state || state.unoGrace !== grace) return;
-        applyUnoPenalty(player);
-      }, 2000);
     }
     if (player.hand.length > 1) player.saidUno = false;
     if (player.hand.length === 0) {
@@ -410,7 +463,8 @@
     var index = indexOfCard(state.players[0].hand, card);
     if (index < 0) return;
     if (card.color === 'wild') {
-      state.pendingWild = { card: card, index: index };
+      state.pendingWild = index;
+      saveLocal();
       $('color-overlay').dataset.onlineCard = '';
       $('color-overlay').hidden = false;
       return;
@@ -442,22 +496,24 @@
     drawNotice = '你摸了 ' + got + ' 张牌。' + (penalty
       ? '这是累计罚牌，摸完照常出牌。' : (playable
       ? '这张能出，点手牌打出。' : '仍然出不了，回合即将结束…'));
+    state.passAt = playable ? null : Date.now() + 1400;
     render();
-    setStatus(drawNotice);
-    if (!playable) {
-      // 给玩家看清摸到的牌，再过牌；不再需要「放弃本回合」按钮。
-      var gen = ++timerGen;
-      if (botTurnTimer !== null) clearTimeout(botTurnTimer);
-      botTurnTimer = setTimeout(function () {
-        botTurnTimer = null;
-        if (gen !== timerGen || !state || state.finished || state.turn !== 0) return;
-        state.drew = false;
-        drawNotice = '你没能出牌，回合结束。';
-        advance(1);
-        render();
-        scheduleBotTurn(BOT_STEP, drawNotice);
-      }, 1400);
-    }
+    if (state.passAt) schedulePass();
+  }
+
+  function schedulePass() {
+    var gen = ++timerGen;
+    if (botTurnTimer !== null) clearTimeout(botTurnTimer);
+    botTurnTimer = setTimeout(function () {
+      botTurnTimer = null;
+      if (gen !== timerGen || state.finished || state.turn !== 0 || !state.passAt) return;
+      state.passAt = null;
+      state.drew = false;
+      drawNotice = '你没能出牌，回合结束。';
+      advance(1);
+      render();
+      scheduleBotTurn(BOT_STEP, drawNotice);
+    }, Math.max(0, state.passAt - Date.now()));
   }
 
   function humanCallUno() {
@@ -465,7 +521,7 @@
     if (!state || state.finished) return;
     var count = state.players[0].hand.length;
     var preCall = state.turn === 0 && count === 2;
-    var graceCall = state.unoGrace && state.unoGrace.player === state.players[0] && count === 1;
+    var graceCall = state.unoGrace && state.unoGrace.index === 0 && count === 1;
     if (!preCall && !graceCall) return;
     state.players[0].saidUno = true;
     state.unoGrace = null;
@@ -479,6 +535,7 @@
     if (!state || state.finished || state.turn !== 0 || state.frozen) return;
     humanDraw(); // 没有单独的过牌：出不了牌就必须摸，摸完自动结束回合
     if (state.drew) {
+      state.passAt = null;
       advance(1);
       state.drew = false;
       render();
@@ -626,9 +683,9 @@
       $('color-overlay').hidden = true;
       var pending = state.pendingWild;
       state.pendingWild = null;
-      if (!pending || state.finished) return;
+      if (pending === null || state.finished) return;
       state.frozen = true;
-      discardCard(state.players[0], pending.index, pending.card, button.dataset.color);
+      discardCard(state.players[0], pending, state.players[0].hand[pending], button.dataset.color);
       state.frozen = false;
       if (!state.finished) {
         render();
@@ -680,10 +737,12 @@
 
     var discard = $('online-discard');
     var top = msg.top || ['wild', 'wild'];
-    discard.className = 'card discard ' + top[0];
-    var text = SYMBOLS[top[1]] || top[1];
-    discard.innerHTML = '<div class="card-face"></div><span class="corner">' + text +
-      '</span><span class="value">' + text + '</span><span class="corner bottom">' + text + '</span>';
+    var face = { color: top[0], value: top[1] };
+    if (discard.dataset.key !== cardKey(face)) {
+      discard.dataset.key = cardKey(face);
+      discard.className = 'card discard ' + face.color;
+      discard.innerHTML = cardElement(face, false).innerHTML;
+    }
 
     var me = msg.current_player_id || null;
     var opponents = $('online-opponents');
@@ -704,11 +763,18 @@
     hand.innerHTML = '';
     var myTurn = msg.current === me;
     (msg.hand || []).forEach(function (card) {
-      var playable = myTurn && canPlayOnline({ color: card[0], value: card[1] });
+      var playable = myTurn && canPlayOnline(card);
       var el = cardElement({ color: card[0], value: card[1] }, playable);
       if (playable) {
         el.tabIndex = 0;
         el.addEventListener('click', function () { playOnlineCard(card); });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            playOnlineCard(card);
+          }
+        });
       }
       hand.appendChild(el);
     });
@@ -730,17 +796,17 @@
     $('online-uno-btn').hidden = !canCallUno;
     $('online-uno-flag').hidden = !msg.said_uno;
 
-    var canDraw = myTurn && msg.must_draw;
+    var canDraw = myTurn && !(msg.hand || []).some(canPlayOnline);
     $('online-draw-btn').hidden = !canDraw;
     $('online-pass-btn').hidden = true; // 通用规则：不需要过牌，出不了才摸
     var stack = myTurn && msg.pending_can_stack;
     var statusText;
     if (stack) {
-      statusText = '罚牌累计 ' + msg.pending_draw + ' 张：出 +2 / +4 叠加顺延，或点「摸牌」认罚。';
+      statusText = '罚牌累计 ' + msg.pending_draw + ' 张，请出 +2 或 +4 叠加顺延。';
     } else if (msg.must_draw) {
       statusText = '没有能叠加的罚牌，点「摸牌」抽 ' + (msg.pending_draw || 1) + ' 张。';
     } else {
-      statusText = '轮到你了，点手牌出牌；只剩一张记得喊 UNO。';
+      statusText = canDraw ? '没有可出的牌，请摸牌。' : '点手牌出牌，出倒数第二张前记得喊 UNO。';
     }
     $('online-status').textContent = onlineNotice ||
       (myTurn ? statusText : (currentName || '对方') + ' 出牌中…');
@@ -759,6 +825,14 @@
   function attachOnline() {
     if (window.unoRoom) return;
     window.unoRoom = new RoomClient('uno', {
+      onLobby: function (msg) {
+        if (!msg.started) {
+          online = null;
+          onlineNotice = '';
+          $('online-table').hidden = true;
+          $('lobby-actions').hidden = false;
+        }
+      },
       onState: function (msg) {
         window.unoRoom.setMe(msg.current_player_id);
         $('lobby-actions').hidden = true;
@@ -794,7 +868,9 @@
         if (onlineMode) {
           dismissGate();
           attachOnline();
-        } else if (!localStarted) {
+        } else if (localStarted) {
+          resumeTurn();
+        } else if (!restoreLocal()) {
           var gate = $('start-gate');
           if (gate) gate.hidden = false;
         }
@@ -802,10 +878,12 @@
     })(modeButtons[mi]);
   }
 
-  if (/[?&]room=/.test(location.search)) {
+  if (/[?&](room=|mode=online(?:&|$))/.test(location.search)) {
     dismissGate();
     var onlineButton = document.querySelector('#mode-switch button[data-mode="online"]');
     if (onlineButton) onlineButton.click();
+  } else {
+    restoreLocal();
   }
 
   document.querySelectorAll('.color-choice').forEach(function (button) {
@@ -836,13 +914,13 @@
     if (!$('color-overlay').hidden || !$('result-overlay').hidden) return;
     if (ev.key === ' ' || ev.code === 'Space') {
       ev.preventDefault();
-      if (online.must_draw && online.current === online.current_player_id) {
+      if (!$('online-draw-btn').hidden && online.current === online.current_player_id) {
         onlineNotice = '';
         window.unoRoom.send({ action: 'draw' });
       }
     }
     if (ev.key.toLowerCase && ev.key.toLowerCase() === 'u') {
-      if (online.current === online.current_player_id && (online.hand || []).length === 1) {
+      if (online.current === online.current_player_id && (online.hand || []).length === 2) {
         $('online-uno-btn').click();
       }
     }

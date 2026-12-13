@@ -16,7 +16,7 @@
   var DASH_BONUS = 2.3;        // 冲刺期间速度倍率
   var DASH_SECONDS = 0.5;
   var ENERGY_REGEN = 12;       // 每秒恢复体力
-  var ACCENT = '#6f9ac1';      // 安静海蓝强调色
+  var ACCENT = '#46b5ed';      // 安静海蓝强调色
   var ACCENT_SOFT = 'rgba(111,154,193,.22)';
 
   // boids 群集 / 躲避 / 转弯 参数（仅单机模拟使用，联机仍由服务器权威计算）
@@ -28,7 +28,7 @@
   var MAX_TURN = 3.2;          // 玩家/电脑鱼最大角速度（弧度/秒）
   var MAX_TURN_BOID = 2.4;     // 中立鱼最大角速度
   var EAT_FADE = 0.5;          // 被吃时的缩小淡出动画时长（秒）
-  var EAT_PUFF = '#dce9ef';    // 吞噬特效颜色
+  var EAT_PUFF = '#ffffef';    // 吞噬特效颜色
   var WALL_BAND = 16;          // 海域边界警示带宽度（世界像素）
   var CURRENT_ARROW_STEP = 210; // 洋流箭头网格间距（世界像素）
   var CURRENT_PUSH = 40;       // boids 期望速度里顺流的权重
@@ -40,7 +40,7 @@
   var SLOW_FACTOR = 0.32;      // 其它鱼/玩家的速度倍率（自己不受影响）
   var SLOW_COLOR = '#5c86ad';
 
-  var BOT_COLORS = ['#c79a6b', '#a9b76b', '#bb8aa8', '#7fb0a4', '#c58d7a', '#8fa7c4'];
+  var BOT_COLORS = ['#ffb550', '#99d56d', '#d6a4e5', '#5ad1bd', '#ff8c73', '#8ca8ed'];
   var NAME_COLORS = [ACCENT, '#c0836a', '#8fa95e', '#b07fa5', '#5f9d92', '#c2a45a'];
 
   function byId(id) { return document.getElementById(id); }
@@ -107,6 +107,7 @@
   var particles = [];
   var POWERUP_COLORS = { shield: ACCENT, growth: '#8fa95e', slow: SLOW_COLOR };
   function puff(x, y, color, kind) {
+    if (reducedMotion && reducedMotion.matches) return;
     var i, a, sp, n;
     if (kind === 'eat' || kind === 'power') {
       n = kind === 'eat' ? 7 : 9;
@@ -180,22 +181,71 @@
     }
   }
 
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function spot(ctx, x, y, rx, ry, color) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  // 远处的浅滩、水草和透光带只做轻微视差。
+  function drawReef(ctx, cam, W, H, tick) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,242,.18)';
+    for (var i = -1; i < 6; i++) {
+      var x = i * 215 - cam.x * .1;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 60, 0);
+      ctx.lineTo(x - 150, H);
+      ctx.lineTo(x - 265, H);
+      ctx.fill();
+    }
+    ctx.translate(-cam.x * .24, H + (500 - cam.y) * .05);
+    for (i = 0; i < 8; i++) {
+      x = i * 168;
+      spot(ctx, x, 32, 168, 74 + Math.cos(i * 3) * 23, '#79cace');
+      for (var j = -2; j <= 2; j++) {
+        var tip = j * 19 + Math.sin(tick + i) * 6;
+        var h = 68 + Math.sin(i * 12 + j * 2) * 27;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.bezierCurveTo(x - 17, -h * .6, x + tip - 18, -h, x + tip, -h);
+        ctx.quadraticCurveTo(x + tip + 13, -h, x, 0);
+        ctx.fillStyle = j % 2 ? '#5ab8b7' : '#61c6b4';
+        ctx.fill();
+      }
+    }
+    for (i = 0; i < 8; i++) {
+      x = i * 158;
+      spot(ctx, x, 36, 132, 63 + Math.cos(i * 2) * 10, '#f2e4b9');
+      spot(ctx, x, -16, 7, 3, '#dfcc9d');
+      spot(ctx, x + 13, -19, 3, 2, '#dfcc9d');
+    }
+    ctx.restore();
+  }
+
   function renderWorld(ctx, canvas, state, cam, tick) {
     // 逻辑像素尺寸（受 HiDPI setTransform 缩放后，canvas.width 是物理像素）
     var dpr = (ctx.getTransform && ctx.getTransform().a) || 1;
     var W = canvas.width / dpr;
     var H = canvas.height / dpr;
     effectTick = tick;
+    if (reducedMotion && reducedMotion.matches) tick = 0;
     var world = state.world || { w: WORLD_W, h: WORLD_H };
     var cur = state.current || { x: 0, y: 0 };
     var i;
     // 单机用 f.eaten 自带动画；联机靠帧差补一段幽灵动画
-    if (!state.local) trackGhosts(state, tick);
+    if (!state.local) trackGhosts(state, effectTick);
     else { ghostFish.length = 0; knownFish = {}; }
     trackPowerupPuffs(state);
 
     // 海水底色
-    ctx.fillStyle = '#eef3f5';
+    var water = ctx.createLinearGradient(0, 0, 0, H);
+    water.addColorStop(0, '#ccf6ff');
+    water.addColorStop(1, '#84d5ed');
+    ctx.fillStyle = water;
     ctx.fillRect(0, 0, W, H);
 
     // 缓流生效时叠加淡蓝色调 + 边缘暗角，提示“时间变慢”
@@ -215,25 +265,10 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 世界坐标网格：线条锚定在地图坐标上，只随镜头平移；不随洋流或时间漂移。
-    var step = 80;
-    ctx.strokeStyle = 'rgba(111,154,193,.10)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    var firstGx = Math.floor(cam.x / step) * step;
-    for (var gx = firstGx; gx <= cam.x + W; gx += step) {
-      var px = gx - cam.x;
-      ctx.moveTo(px, 0); ctx.lineTo(px, H);
-    }
-    var firstGy = Math.floor(cam.y / step) * step;
-    for (var gy = firstGy; gy <= cam.y + H; gy += step) {
-      var py = gy - cam.y;
-      ctx.moveTo(0, py); ctx.lineTo(W, py);
-    }
-    ctx.stroke();
+    drawReef(ctx, cam, W, H, tick);
 
     // 稳定分布的泡泡：用确定性伪随机（同一格永远同一位置），避免逐帧闪烁
-    ctx.fillStyle = 'rgba(111,154,193,.16)';
+    ctx.fillStyle = 'rgba(255,255,255,.56)';
     for (var bx = 0; bx < W / 90 + 2; bx++) {
       for (var by = 0; by < H / 90 + 2; by++) {
         var seedX = (bx * 37 + by * 13) % 97;
@@ -330,11 +365,17 @@
       ctx.restore();
       ctx.globalAlpha = 1;
       // 角落固定角标：文字 + 大箭头，始终指明洋流方向
-      var badgeX = 96, badgeY = 26;
+      var badgeY = 26;
       ctx.save();
-      ctx.globalAlpha = 0.75;
+      ctx.globalAlpha = 0.88;
       ctx.fillStyle = 'rgba(255,255,255,.85)';
-      ctx.fillRect(12, 12, 168, 28);
+      ctx.lineWidth = 30;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.beginPath();
+      ctx.moveTo(25, badgeY);
+      ctx.lineTo(slowOn ? 126 : 82, badgeY);
+      ctx.stroke();
       ctx.fillStyle = '#3f6d95';
       ctx.font = 'bold 12px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
@@ -343,15 +384,15 @@
       if (slowOn) {
         ctx.fillStyle = SLOW_COLOR;
         ctx.font = 'bold 12px "PingFang SC", sans-serif';
-        ctx.fillText('缓流中', 76, badgeY);
+        ctx.fillText('缓流中', 54, badgeY);
       }
-      ctx.translate(badgeX + 18, badgeY);
+      ctx.translate(slowOn ? 121 : 76, badgeY);
       ctx.rotate(ang);
       ctx.strokeStyle = '#3f6d95';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(-22, 0); ctx.lineTo(18, 0);
-      ctx.moveTo(10, -7); ctx.lineTo(18, 0); ctx.lineTo(10, 7);
+      ctx.moveTo(-11, 0); ctx.lineTo(10, 0);
+      ctx.moveTo(4, -5); ctx.lineTo(10, 0); ctx.lineTo(4, 5);
       ctx.stroke();
       ctx.restore();
     }
@@ -404,7 +445,7 @@
     for (i = 0; i < players.length; i++) {
       var me = players[i];
       if (!me.alive || me.id !== state.me || !visible(me.x, me.y)) continue;
-      drawPlayer(ctx, sx(me.x), sy(me.y), me, tick);
+      drawPlayer(ctx, sx(me.x), sy(me.y), me, tick, true);
     }
 
     // 粒子特效（吞噬、拾取）画在实体之上，确保可见
@@ -414,29 +455,28 @@
     drawMinimap(ctx, W, H, world, state);
   }
 
-  function drawPlayer(ctx, x, y, p, tick) {
+  function drawPlayer(ctx, x, y, p, tick, mine) {
     var r = fishRadius(p.mass);
     var dir = p.dir || 0;
     // 朝向优先用平滑后的 dir（单机模拟提供）；联机只有 vx/vy 时再推断
     if (!p.dir && (p.vx || p.vy)) dir = Math.atan2(p.vy, p.vx);
-    // 冲刺尾迹：沿反方向画几道逐渐淡出的弧线
+    var color = mine ? ACCENT : ({ red: '#ff8572', blue: '#8fa1ee', yellow: '#ffbc4b', green: '#84ce70' }[p.color] || p.color);
     if (p.dash) {
-      for (var t = 1; t <= 3; t++) {
-        ctx.save();
-        ctx.globalAlpha = 0.22 * (4 - t) / 3;
-        ctx.strokeStyle = p.color || ACCENT;
-        ctx.lineWidth = Math.max(1, r * 0.28 * (4 - t) / 3);
-        ctx.lineCap = 'round';
-        var back = r * (0.9 + t * 0.55);
-        ctx.beginPath();
-        ctx.moveTo(x - Math.cos(dir) * back, y - Math.sin(dir) * back);
-        ctx.lineTo(x - Math.cos(dir) * (back + r * 0.9), y - Math.sin(dir) * (back + r * 0.9));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir);
+      for (var t = 0; t < 6; t++) {
+        var age = (tick * 3 + t / 6) % 1;
+        ctx.globalAlpha = .92 - age * .84;
+        var size = r * (.08 + age * .16);
+        spot(ctx, -r * (1.5 + age * 2), Math.sin(t * 9) * r * .6, size, size, '#ffffffb0');
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.restore();
     }
-    drawFish(ctx, x, y, r, p.color || ACCENT, dir, p.name, true,
-      !!p.shield, tick, p.id);
+    drawFish(ctx, x, y, r, color, dir, p.name, true, mine, tick, p.id);
     if (p.shield) {
       // 护盾：双层旋转虚线环 + 淡蓝填充，明显但不刺眼
       ctx.save();
@@ -462,7 +502,7 @@
       ctx.fillStyle = 'rgba(143,169,94,.95)';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('生长', x, y - r - 10);
+      ctx.fillText('生长', x, y + r + 18);
       for (var g = 0; g < 3; g++) {
         var gy = y - r - 2 - ((tick * 22 + g * 9) % 26);
         ctx.globalAlpha = 1 - (y - r - 2 - gy) / 26;
@@ -484,97 +524,131 @@
     }
   }
 
-  /* 一条鱼：椭圆身体 + 三角形尾巴 + 眼睛 + 名字 */
-  function drawFish(ctx, x, y, r, color, dir, name, isPlayer, shield, tick, id, alpha) {
+  // 以鱼身半径为单位描线，左右转向时鱼腹始终朝下。
+  function drawFish(ctx, x, y, r, color, dir, name, isPlayer, mine, tick, id, alpha) {
+    var ink = '#274661';
+    var fin = isPlayer ? '#ffb74b' : color;
     ctx.save();
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     ctx.translate(x, y);
     ctx.rotate(dir || 0);
-
-    // 尾巴（在身后摆动）
-    var wag = Math.sin(tick * 9 + (id || 0)) * 0.22;
+    ctx.scale(r, Math.cos(dir || 0) < 0 ? -r : r);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = .09;
     ctx.save();
-    ctx.translate(-r * 0.85, 0);
-    ctx.rotate(wag);
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.85;
+    ctx.translate(-.78, 0);
+    var key = String(id);
+    ctx.rotate(Math.sin(tick * 9 + key.charCodeAt(key.length - 1)) * .2);
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-r * 0.85, -r * 0.7);
-    ctx.lineTo(-r * 0.6, 0);
-    ctx.lineTo(-r * 0.85, r * 0.7);
-    ctx.closePath();
+    ctx.moveTo(.1, 0);
+    ctx.quadraticCurveTo(-1.1, -1.25, -.75, 0);
+    ctx.quadraticCurveTo(-1.1, 1.18, .1, 0);
+    ctx.fillStyle = fin;
     ctx.fill();
-    ctx.restore();
-    ctx.globalAlpha = 1;
-
-    // 身体
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r, r * 0.62, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 背鳍
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.15, -r * 0.55);
-    ctx.lineTo(-r * 0.45, -r * 1.05);
-    ctx.lineTo(r * 0.25, -r * 0.55);
-    ctx.closePath();
-    ctx.fill();
-
-    // 高光
-    ctx.fillStyle = 'rgba(255,255,255,.28)';
-    ctx.beginPath();
-    ctx.ellipse(r * 0.1, -r * 0.2, r * 0.5, r * 0.18, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 眼睛
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(r * 0.5, -r * 0.12, Math.max(1.8, r * 0.14), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#333a44';
-    ctx.beginPath();
-    ctx.arc(r * 0.54, -r * 0.12, Math.max(1, r * 0.07), 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.stroke();
     ctx.restore();
 
-    // 名字 / 得分标签（不随身体旋转）
+    ctx.beginPath();
+    ctx.moveTo(-.74, -.4);
+    ctx.quadraticCurveTo(-.42, -1.25, .29, -.87);
+    ctx.lineTo(.05, -.52);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-1, 0);
+    ctx.bezierCurveTo(-.66, -1.12, .94, -1.03, 1, .08);
+    ctx.bezierCurveTo(1, .99, -.69, .96, -1, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#fff5d6';
+    ctx.beginPath();
+    ctx.moveTo(-1, .15);
+    ctx.bezierCurveTo(-.25, .48, .12, -.12, 1, .16);
+    ctx.lineTo(1, 1);
+    ctx.lineTo(-1, 1);
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(-.26, .03);
+    ctx.quadraticCurveTo(-.86, -.23, -.59, .23);
+    ctx.quadraticCurveTo(-.39, .39, -.24, .2);
+    ctx.fillStyle = fin;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-.48, -.4);
+    ctx.quadraticCurveTo(-.28, -.57, -.03, -.54);
+    ctx.strokeStyle = '#ffffff93';
+    ctx.stroke();
+    spot(ctx, .4, -.18, .185, .225, ink);
+    spot(ctx, .45, -.25, .067, .067, 'white');
+    spot(ctx, .23, .16, .14, .08, '#ffab8d');
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(.56, .16);
+    ctx.quadraticCurveTo(.67, .36, .8, .18);
+    ctx.stroke();
+    ctx.restore();
+
     if (name) {
+      ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = (isPlayer ? 'bold ' : '') + '11px "PingFang SC", sans-serif';
-      var label = String(name);
-      var w = ctx.measureText(label).width;
-      ctx.fillStyle = 'rgba(255,255,255,.78)';
-      ctx.fillRect(x - w / 2 - 4, y - r - 17, w + 8, 14);
-      ctx.fillStyle = isPlayer ? '#333a44' : '#6f7785';
-      ctx.fillText(label, x, y - r - 6);
+      ctx.font = 'bold 13px "PingFang SC", sans-serif';
+      var w = Math.min(100, ctx.measureText(name).width);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 19;
+      ctx.strokeStyle = mine ? ink : '#ffffffdc';
+      ctx.beginPath();
+      ctx.moveTo(x - w / 2, y - r - 16);
+      ctx.lineTo(x + w / 2, y - r - 16);
+      ctx.stroke();
+      ctx.fillStyle = mine ? '#fff6d7' : ink;
+      ctx.fillText(name, x, y - r - 11, 100);
+      ctx.restore();
     }
   }
 
   function drawPowerup(ctx, x, y, type, tick) {
-    var isShield = type === 'shield';
-    var isSlow = type === SLOW_TYPE;
-    var pulse = 1 + Math.sin(tick * 3) * 0.08;
-    var col = isShield ? ACCENT : (isSlow ? SLOW_COLOR : '#8fa95e');
+    var shield = type === 'shield', slow = type === SLOW_TYPE;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tick * 0.6);
-    ctx.scale(pulse, pulse);
-    ctx.strokeStyle = col;
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.translate(x, y + Math.sin(tick * 2) * 1.8);
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = slow ? '#625694' : (shield ? '#356996' : '#37714d');
+    spot(ctx, 0, 0, 13, 13, '#fffdf2');
     ctx.stroke();
-    ctx.rotate(-tick * 0.6);
-    ctx.fillStyle = col;
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(isShield ? '盾' : (isSlow ? '缓' : '长'), 0, 1);
+    if (slow) {
+      ctx.beginPath();
+      for (var i = -3; i < 6; i += 6) {
+        ctx.moveTo(-7, i);
+        ctx.bezierCurveTo(-2, i - 6, 1, i + 6, 7, i);
+      }
+      ctx.stroke();
+    } else if (shield) {
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(7, -5);
+      ctx.quadraticCurveTo(7, 5, 0, 8);
+      ctx.quadraticCurveTo(-7, 5, -7, -5);
+      ctx.closePath();
+      ctx.fillStyle = '#75c7ff';
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, 7);
+      ctx.quadraticCurveTo(2, -4, -8, -4);
+      ctx.quadraticCurveTo(-8, 2, 0, 2);
+      ctx.quadraticCurveTo(0, -7, 8, -7);
+      ctx.quadraticCurveTo(8, 0, 0, 1);
+      ctx.fillStyle = '#82d770';
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -1185,7 +1259,7 @@
     for (var i = 0; i < sorted.length; i++) {
       var p = sorted[i];
       var row = document.createElement('div');
-      row.className = 'online-player' + (p.alive ? '' : ' dead');
+      row.className = 'online-player' + (p.alive ? '' : ' dead') + (p.id === meId ? ' is-me' : '');
       var name = document.createElement('span');
       name.className = 'p-name';
       name.textContent = (i + 1) + '. ' + (p.name || '玩家') + (p.id === meId ? '（我）' : '');
@@ -1333,7 +1407,8 @@
 
   /* ---------- 单机流程控制 ---------- */
   function showOverlay(icon, title, text, button) {
-    $('overlay-icon').textContent = icon;
+    if (icon) $('overlay-icon').innerHTML = window.GameIcons.doodle(icon);
+    else $('overlay-icon').innerHTML = window.GameIcons.svg({ icon: 'fish' });
     $('overlay-title').textContent = title;
     $('overlay-text').textContent = text;
     $('overlay-btn').textContent = button;
@@ -1351,7 +1426,7 @@
   function togglePause() {
     if (localPhase === 'running') {
       localPhase = 'paused';
-      showOverlay('❚❚', '已暂停', '歇一会儿，随时继续', '继续游戏');
+      showOverlay('pause', '已暂停', '歇一会儿，随时继续', '继续游戏');
     } else if (localPhase === 'paused') {
       localPhase = 'running';
       hideOverlay();
@@ -1362,7 +1437,7 @@
     localPhase = 'ready';
     pointerTarget = null;
     keys = {};
-    showOverlay('鱼', '准备好了吗？', '规则：只能吃掉体重小于自己 85% 的鱼；护盾期间免疫被吃，还能吃更大的鱼，生长期间收益翻倍；稀有的缓流道具会让其他鱼变慢 5 秒，抓住机会追上小鱼！被吃后 3 秒以体重 20 重生。对局 150 秒，得分最高者获胜。鼠标 / 触摸指向目标，或方向键 / WASD 游动，空格冲刺（消耗 30 体力）。', '开始游戏');
+    showOverlay('', '准备好了吗？', '指向目标或用方向键游动，吃掉比你轻的小鱼。空格或点「冲刺」加速。', '开始游戏');
     updateLocalHud();
   }
   function finishLocal() {
@@ -1374,7 +1449,7 @@
     var winner = sorted[0];
     var mine = sim.me;
     var rank = sorted.indexOf(mine) + 1;
-    showOverlay('★', winner === mine ? '你赢了！' : '对局结束',
+    showOverlay('trophy', winner === mine ? '你赢了！' : '对局结束',
       '最终得分 ' + mine.score + ' · 体重 ' + Math.round(mine.mass) +
       ' · 排名第 ' + rank + '，获胜者：' + (winner ? winner.name : '—'), '再来一局');
     updateLocalHud();
@@ -1448,7 +1523,7 @@
   }
 
   // 深链：URL 带 ?room= 时点击“联机”并自动加入（RoomClient.joinFromQuery）
-  if (/[?&]room=/.test(location.search)) {
+  if (/[?&](room=|mode=online(?:&|$))/.test(location.search)) {
     var onlineButton = document.querySelector('#mode-switch button[data-mode="online"]');
     if (onlineButton) onlineButton.click();
   }

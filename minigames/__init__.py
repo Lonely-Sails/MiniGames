@@ -29,7 +29,7 @@ GAMES = (
     Game(
         id='uno',
         title='UNO 纸牌',
-        subtitle='颜色与数字的较量',
+        subtitle='匹配颜色或数字，抢先出完手牌',
         description='支持单机对战三位电脑玩家，也支持 2–4 人局域网房间实时对战。包含跳过、反转、+2 与万能牌。',
         accent='#e08477',
         icon='cards',
@@ -38,7 +38,7 @@ GAMES = (
     Game(
         id='snake',
         title='贪吃蛇',
-        subtitle='经典街机，指尖重温',
+        subtitle='吃掉果实，别咬到自己的尾巴',
         description='方向键或 WASD 控制小蛇，吃掉果实不断变长。支持单机与局域网多人对战。',
         accent='#7fb69a',
         icon='snake',
@@ -47,7 +47,7 @@ GAMES = (
     Game(
         id='drawguess',
         title='你画我猜',
-        subtitle='脑洞与画技的对决',
+        subtitle='轮流作画，猜对的人接棒',
         description='仅支持联机：轮流当画师，其他人抢答。猜对的人接棒下一题，画师还能花积分买提示。',
         accent='#d09a72',
         icon='brush',
@@ -56,7 +56,7 @@ GAMES = (
     Game(
         id='fish',
         title='大鱼吃小鱼',
-        subtitle='海洋生存竞技',
+        subtitle='吞掉小鱼，躲开大鱼的追捕',
         description='吃掉小鱼壮大自己，躲开大鱼。洋流、冲刺、护盾与复活机制让每局都充满变数。支持单机与多人联机。',
         accent='#6f9ac1',
         icon='fish',
@@ -86,6 +86,7 @@ ROOT_FILES = {
     '/net.js': ('net.js', 'application/javascript; charset=utf-8'),
     '/room.css': ('room.css', 'text/css; charset=utf-8'),
     '/room.js': ('room.js', 'application/javascript; charset=utf-8'),
+    '/meadow.svg': ('meadow.svg', 'image/svg+xml'),
     '/favicon.svg': ('favicon.svg', 'image/svg+xml'),
 }
 

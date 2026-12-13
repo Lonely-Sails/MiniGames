@@ -13,23 +13,21 @@
   <script src="/plaza.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
-      </span>
-      <span>离线小游戏</span>
-    </a>
-    <span class="crumb">/ 联机广场</span>
+  <header class="topbar site-bar">
+    <a class="brand" href="/"><img src="/favicon.svg" width="40" height="38" alt="">离线小游戏</a>
+    <nav aria-label="主导航">
+      <a class="nav-link" href="/"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>游戏库</a>
+      <a class="nav-link" href="/plaza" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2a6 5 0 0 1 4 5v1"/></svg>联机广场</a>
+    </nav>
     <div class="spacer"></div>
-    <span class="badge"><span class="dot"></span>局域网实时</span>
+    <span class="badge"><span class="dot"></span>本地运行</span>
   </header>
 
   <main class="plaza">
     <div class="plaza-head">
-      <div><h1>联机广场</h1><p>这里列出本机服务器上所有游戏的所有房间，点「加入」直接进入。</p></div>
+      <div><h1>联机广场</h1><p>和朋友连上同一个 Wi-Fi，选择房间加入，或自己开一间。</p></div>
       <div class="spacer"></div>
-      <span class="plaza-status"><span id="plaza-status">连接中…</span> · <span id="room-total">0</span> 个房间</span>
+      <span class="plaza-status" role="status"><span id="plaza-status">连接中…</span> · <span id="room-total">0</span> 个房间</span>
     </div>
 
     <div class="join-bar">
@@ -44,7 +42,7 @@
       </select>
       <label for="join-name">昵称</label>
       <input class="name" id="join-name" maxlength="16" value="玩家">
-      <button class="btn primary small" id="join-btn" type="button">加入房间</button>
+      <button class="btn primary" id="join-btn" type="button">加入房间</button>
     </div>
 
     <div id="plaza-groups"></div>

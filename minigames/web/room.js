@@ -31,9 +31,14 @@
       this.code = msg.code;
       this.me = msg.id;
       text(byId('room-code'), msg.code);
+      this.hide('entry-view');
       this.show('room-view');
     } else if (msg.type === 'lobby') {
       this.state = msg;
+      if (!msg.started) {
+        this.hide('result-overlay');
+        this.show('room-view');
+      }
       this.renderLobby(msg);
       if (this.hooks.onLobby) this.hooks.onLobby(msg);
     } else if (msg.type === 'state') {
@@ -118,6 +123,7 @@
         var row = document.createElement('div');
         row.className = 'lobby-player' + (p.id === state.host ? ' is-host' : '');
         row.textContent = p.name + (p.id === state.host ? ' · 房主' : '');
+        row.insertAdjacentHTML('afterbegin', window.GameIcons.doodle(p.id === state.host ? 'trophy' : 'bunny'));
         list.appendChild(row);
       });
     }

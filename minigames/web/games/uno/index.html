@@ -9,24 +9,25 @@
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/games/uno/style.css">
   <script src="/compat.js" defer></script>
+  <script src="/game-icons.js" defer></script>
   <script src="/net.js" defer></script>
   <script src="/room.js" defer></script>
   <script src="/games/uno/game.js" defer></script>
 </head>
 <body data-game="uno">
-  <header class="topbar game-topbar">
-    <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg>
-      </span>
-      <span>游戏库</span>
-    </a>
-    <span class="crumb">/ UNO 纸牌</span>
-    <a class="nav-link" href="/plaza">联机广场</a>
+  <header class="topbar site-bar game-topbar">
+    <a class="brand" href="/"><img src="/favicon.svg" width="40" height="38" alt="">离线小游戏</a>
+    <nav aria-label="主导航">
+      <a class="nav-link" href="/" aria-current="location"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>游戏库</a>
+      <a class="nav-link" href="/plaza"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2a6 5 0 0 1 4 5v1"/></svg>联机广场</a>
+    </nav>
     <div class="spacer"></div>
-    <div class="mode-switch" id="mode-switch">
-      <button type="button" class="active" data-mode="local">单机</button>
-      <button type="button" data-mode="online">联机</button>
+    <div class="game-actions">
+      <span class="game-name">UNO 纸牌</span>
+      <div class="mode-switch" id="mode-switch">
+        <button type="button" class="active" data-mode="local">单机</button>
+        <button type="button" data-mode="online">联机</button>
+      </div>
     </div>
   </header>
 
@@ -34,6 +35,7 @@
   <div id="local-view">
     <main class="uno-app">
       <div class="game-head">
+        <span class="title-art" data-icon="cards"></span>
         <div>
           <h1>UNO 纸牌</h1>
           <p>匹配颜色或数字，先出完手牌者获胜。</p>
@@ -68,7 +70,7 @@
         <div class="table-center">
           <div class="pile-group">
             <button class="card deck-card face-down" id="deck" type="button" title="抽牌" aria-label="抽一张牌">
-              <span class="deck-logo">UNO</span>
+              <span class="deck-logo" data-mark="bunny">UNO</span>
             </button>
             <div class="card discard" id="discard" aria-label="弃牌堆顶牌"></div>
           </div>
@@ -95,6 +97,7 @@
   <div id="online-view" hidden>
     <main class="uno-app">
       <div class="game-head">
+        <span class="title-art" data-icon="cards"></span>
         <div>
           <h1>UNO 联机对战</h1>
           <p>与同一 WiFi 下的朋友实时对战，2–4 人一局。</p>
@@ -103,16 +106,17 @@
       </div>
 
       <section class="net-panel" id="entry-view">
+        <span class="entry-icon" data-icon="cards"></span>
         <h2>创建或加入房间</h2>
         <p class="sub">房主创建后把房间号告诉朋友，朋友输入房间号即可加入。</p>
         <div class="net-grid">
           <div>
-            <h3>创建房间</h3>
+            <h3 data-mark="pad">创建房间</h3>
             <div class="field"><label for="player-name">你的昵称</label><input id="player-name" maxlength="16" value="玩家"></div>
             <button class="btn primary" id="create-room-btn" type="button">创建房间</button>
           </div>
           <div>
-            <h3>加入房间</h3>
+            <h3 data-mark="bunny">加入房间</h3>
             <div class="field"><label for="room-input">房间号</label><input id="room-input" class="code" maxlength="6" placeholder="6 位房间号"></div>
             <div class="field"><label for="join-name">你的昵称</label><input id="join-name" maxlength="16" value="玩家"></div>
             <button class="btn" id="join-room-btn" type="button">加入房间</button>
@@ -122,6 +126,7 @@
       </section>
 
       <section class="net-panel room-view" id="room-view" hidden>
+        <div class="room-art" data-icon="cards"></div>
         <h2>房间号</h2>
         <div class="room-code-row">
           <span class="room-code" id="room-code"></span>
@@ -157,7 +162,7 @@
         <div class="opponents" id="online-opponents"></div>
         <div class="table-center">
           <div class="pile-group">
-            <div class="card face-down"><span class="deck-logo">UNO</span></div>
+            <div class="card face-down"><span class="deck-logo" data-mark="bunny">UNO</span></div>
             <div class="card discard" id="online-discard"></div>
           </div>
           <div class="pile-labels"><span>牌堆</span><span>弃牌</span></div>
@@ -178,13 +183,14 @@
   <!-- 全屏规则封面：首次进入先读规则，点「开始游戏」才发牌 -->
   <div class="start-gate" id="start-gate">
     <div class="start-gate-card">
-      <h2>游戏规则 / 怎么玩</h2>
-      <p>UNO 纸牌 · 先出完手牌者获胜</p>
+      <div class="gate-art" data-icon="cards"></div>
+      <h2>UNO 纸牌</h2>
+      <p>谁先出完手牌，谁就获胜。</p>
       <ul>
-        <li>点手牌出牌：颜色、数字或符号与弃牌堆一致即可；<strong>只有出不了牌</strong>才点「摸牌」。</li>
-        <li><strong>⊘ 跳过</strong> 跳过下家，<strong>⇄ 反转</strong> 改变方向；<strong>+2 / +4</strong> 罚摸对应张数，被罚者若能出 +2 / +4 就能<strong>叠加</strong>并顺延（+4 可叠在 +2 上），叠加到谁出不了才按累计张数摸牌，摸完照常出牌。</li>
-        <li>出掉<strong>倒数第二张牌前</strong>点「喊 UNO」；忘了喊会被强制摸一张。</li>
-        <li><strong>✦ 万能</strong> / <strong>+4</strong> 出牌后选颜色，先出完所有手牌者获胜。</li>
+        <li>打出<strong>颜色、数字或符号</strong>相同的牌，无牌可出时摸牌。</li>
+        <li><strong>跳过</strong>让下家停一轮，<strong>反转</strong>改变出牌方向。万能牌和 +4 可以换色。</li>
+        <li><strong>+2 和 +4</strong> 罚下家摸牌。有罚牌必须叠加，直到有人无法接牌，摸完累计张数后继续出牌。</li>
+        <li>出倒数第二张牌前记得<strong>喊 UNO</strong>，否则罚摸一张。</li>
       </ul>
       <button class="btn primary" id="start-game-btn" type="button">开始游戏</button>
     </div>
@@ -206,7 +212,7 @@
 
   <!-- 胜负弹窗 -->
   <div class="overlay" id="info-overlay" hidden>
-    <div class="dialog info-dialog">
+    <div class="dialog info-dialog" data-mark="trophy">
       <h2 id="info-title">游戏规则</h2>
       <div id="info-body"></div>
       <button class="btn primary" id="info-close" type="button">知道了</button>
@@ -215,7 +221,7 @@
 
   <!-- 联机结果 -->
   <div class="result-overlay" id="result-overlay" hidden>
-    <div class="result-card">
+    <div class="result-card" data-mark="trophy">
       <h2 id="result-title">对局结束</h2>
       <p id="result-detail"></p>
       <div class="result-actions">

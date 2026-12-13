@@ -41,16 +41,17 @@
     GAMES.forEach(function (game) {
       var list = rooms.filter(function (r) { return r.kind === game.id; });
       var section = document.createElement('section');
-      section.className = 'game-group';
+      section.className = 'game-group art-' + game.id;
       section.style.setProperty('--game-accent', game.accent);
       var head = '<div class="game-group-head">' +
         '<span class="chip">' + window.GameIcons.svg(game) + '</span>' +
         '<h2>' + game.title + '</h2>' +
         '<span class="count">' + list.length + ' 个房间</span>' +
-        '<span class="line"></span></div>';
+        '<a class="btn small" href="/play/' + game.id + '?mode=online" aria-label="去' +
+        game.title + '创建房间">＋ 去建房</a></div>';
       var body = '';
       if (!list.length) {
-        body = '<div class="empty">暂时没有房间，去这款游戏里创建一个吧。</div>';
+        body = '<div class="empty">暂无房间</div>';
       } else {
         body = '<div class="room-grid">' + list.map(function (r) {
           var full = r.count >= r.capacity;

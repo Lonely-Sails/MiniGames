@@ -87,8 +87,7 @@
 
   function redraw() {
     if (!ctx) return;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     var i;
     for (i = 0; i < strokes.length; i++) drawStroke(strokes[i]);
     for (i = 0; i < pending.length; i++) drawStroke(pending[i]);
@@ -244,6 +243,7 @@
     var drawing = drawer && msg.phase === 'draw' && !msg.finished;
     var guessable = !drawer && msg.phase === 'draw' && !msg.finished;
 
+    byId('play-view').classList.toggle('guessing', !drawer);
     byId('undo-btn').disabled = !drawing;
     byId('clear-btn').disabled = !drawing;
     byId('hint-btn').disabled = !drawing;
@@ -443,7 +443,7 @@
   // 统一开局封面：只挡首屏大厅，不干涉房间内的房主“开始游戏”。
   // 从联机广场 deep link 进来（?room=）直接进房，不要弹规则封面。
   var startGate = document.getElementById('start-gate');
-  var deepLink = /[?&]room=/.test(location.search);
+  var deepLink = /[?&](room=|mode=online(?:&|$))/.test(location.search);
   if (startGate && !deepLink) {
     var startButton = document.getElementById('start-game-btn');
     if (startButton) {

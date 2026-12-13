@@ -1,5 +1,26 @@
 /* 联机房间通用样式 */
-[hidden] { display: none !important; }
+/* 入口与开局封面复用游戏库插图 */
+.entry-icon { float: left; margin: 0 16px 12px 0; }
+.entry-icon svg { width: 62px; height: 62px; display: block; }
+.overlay-icon svg { display: block; margin: auto; width: 84px; height: 84px; }
+.board-overlay.hidden { visibility: hidden; }
+.game-actions { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.game-name { display: none; }
+@media (max-width: 760px) {
+  .game-topbar { flex-wrap: wrap; height: auto; }
+  .game-topbar nav { height: calc(var(--site-bar-height) - 1px); }
+  .game-actions {
+    width: 100%; height: 52px; gap: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .game-name { display: block; margin-right: auto; font-size: 14px; font-weight: 700; }
+  .game-actions .mode-switch button { padding: 4px 8px; }
+  .game-actions .nav-placeholder { display: none; }
+  body[data-game="uno"] .start-gate { top: calc(var(--site-bar-height) + 52px); }
+}
+.game-topbar .brand:hover { color: var(--accent); }
+.net-status { white-space: nowrap; }
+
 
 .mode-switch {
   display: inline-flex;
@@ -42,11 +63,13 @@
 }
 .net-status .dot { width: 6px; height: 6px; border-radius: 50%; background: #9fc4a8; }
 .net-grid {
+  clear: both;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .net-grid > div {
+  display: flex; flex-direction: column;
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -56,7 +79,7 @@
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .field label { font-size: 12px; color: var(--ink-soft); }
 .field input {
-  min-height: 38px;
+  min-width: 0; width: 100%; min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -65,7 +88,7 @@
 }
 .field input:focus { border-color: var(--accent); }
 .field input.code { text-transform: uppercase; letter-spacing: 3px; font-weight: 700; }
-.net-grid .btn { width: 100%; }
+.net-grid .btn { margin-top: auto; width: 100%; }
 .tip { margin: 14px 0 0; color: var(--ink-faint); font-size: 12px; }
 
 .room-view { text-align: center; }
@@ -116,6 +139,64 @@
 .result-actions { display: flex; gap: 10px; justify-content: center; }
 
 @media (max-width: 640px) {
-  .net-grid { grid-template-columns: 1fr; }
+  .net-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .net-grid > div { padding: 14px; }
+  .room-code-row { padding: 8px; gap: 7px; flex-wrap: wrap; justify-content: center; }
+  .room-code { font-size: 23px; letter-spacing: 3px; }
+  .copy-hint:empty { display: none; }
+  .entry-icon { margin-right: 10px; }
+  .entry-icon svg { width: 46px; height: 46px; }
+  .net-panel h2 { font-size: 17px; }
+  .net-panel .sub { font-size: 12px; margin-bottom: 14px; }
   .net-panel { padding: 20px 18px; }
+}
+
+/* 游玩页共用标题、记分牌和纸张边框 */
+[data-game="fish"] { --accent: #236d93; --accent-deep: #195374; --accent-soft: #dff4ff; }
+[data-game="drawguess"] { --accent: #995628; --accent-deep: #763e1c; --accent-soft: #fff1da; }
+[data-game="uno"] { --accent: #ad453a; --accent-deep: #86372e; --accent-soft: #ffe8da; }
+.game-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.title-art svg { display: block; width: 60px; height: 60px; }
+.game-head h1 { margin: 0; font-size: 25px; font-weight: 800; }
+.game-head p { margin: 2px 0 0; color: var(--ink-soft); font-size: 13px; }
+.game-head > div:first-of-type { margin-right: auto; }
+.game-head .score-item, .online-score-strip .score-item { background: var(--accent-soft); border-color: transparent; box-shadow: var(--shadow-sm); }
+.score-strip .score-item strong { color: var(--accent-deep); font-weight: 800; font-variant-numeric: tabular-nums; }
+.score-strip .score-item small { color: var(--accent); font-size: 12px; font-weight: 600; }
+.panel, .net-panel, .result-card, .start-gate-card, .board-overlay .overlay-card {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel { padding: 15px 17px; box-shadow: var(--shadow-sm); }
+.panel h3, .net-grid h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 15px; }
+.play-area .key { background: var(--accent-soft); border-radius: 9px; color: var(--accent); font-weight: 800; }
+.play-area .panel-note, .play-area .rule-note { font-size: 12px; color: var(--ink-soft); }
+.play-area .board-shell { border: 3px solid #658c74; border-radius: var(--radius); }
+.overlay-icon .doodle, .result-card > .doodle, .info-dialog > .doodle { width: 58px; height: 58px; display: block; margin: 0 auto 8px; }
+.result-card, .lobby-player { overflow-wrap: anywhere; }
+.result-overlay { overflow-y: auto; }
+.result-actions { flex-wrap: wrap; }
+.net-panel { overflow: hidden; }
+.net-grid > div { background: var(--paper); }
+.net-grid > div:first-child { background: var(--accent-soft); }
+.room-art { margin: -26px -28px 18px; background: var(--cover); padding: 8px; }
+.room-art svg { display: block; margin: auto; width: 92px; height: 92px; }
+.room-code-row { border: 2px dashed var(--accent); border-radius: var(--radius-sm); }
+.copy-hint:empty { display: none; }
+.lobby-player .doodle { margin-right: 5px; }
+.mode-switch button.active { background: var(--accent); color: white; }
+.net-status .dot { background: #55b67d; box-shadow: 0 0 0 3px #daf3df; }
+@media (max-width: 640px) {
+  .game-head { gap: 8px; }
+  .game-head h1 { font-size: 20px; }
+  .game-head p { font-size: 12px; }
+  .title-art { display: none; }
+  .room-art { margin: -20px -18px 14px; }
+  .overlay-icon .doodle { width: 42px; height: 42px; margin: auto; }
+  .board-result .result-card { padding: 12px; }
+  .board-result .result-card h2 { font-size: 18px; }
+  .board-result .result-card p { margin-bottom: 10px; }
+  .board-result .result-actions .btn { padding-inline: 9px; }
 }
